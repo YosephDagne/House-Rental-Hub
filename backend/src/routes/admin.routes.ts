@@ -20,6 +20,8 @@ router.patch('/users/:userId', adminController.updateUser.bind(adminController))
 // Properties
 // GET    /api/admin/properties
 router.get('/properties', adminController.getAllProperties.bind(adminController));
+// PATCH  /api/admin/properties/:propertyId
+router.patch('/properties/:propertyId', adminController.updateProperty.bind(adminController));
 // PATCH  /api/admin/properties/:propertyId/verify
 router.patch('/properties/:propertyId/verify', adminController.verifyProperty.bind(adminController));
 // PATCH  /api/admin/properties/:propertyId/promotion
@@ -38,6 +40,31 @@ router.get('/agent-applications/:applicationId/document', adminController.getAge
 router.get('/reports', adminController.getReports.bind(adminController));
 // PATCH  /api/admin/reports/:reportId
 router.patch('/reports/:reportId', adminController.handleReport.bind(adminController));
+
+// Inquiries
+// GET    /api/admin/inquiries
+router.get('/inquiries', adminController.getInquiries.bind(adminController));
+// PATCH  /api/admin/inquiries/:inquiryId/status
+router.patch('/inquiries/:inquiryId/status', adminController.updateInquiryStatus.bind(adminController));
+
+// Locations CRUD
+router.get('/locations', adminController.getLocations.bind(adminController));
+router.post('/locations', adminController.createLocation.bind(adminController));
+router.patch('/locations/:locationId', adminController.updateLocation.bind(adminController));
+router.delete('/locations/:locationId', adminController.deleteLocation.bind(adminController));
+
+// Amenities CRUD
+router.get('/amenities', adminController.getAmenities.bind(adminController));
+router.post('/amenities', adminController.createAmenity.bind(adminController));
+router.patch('/amenities/:amenityId', adminController.updateAmenity.bind(adminController));
+router.delete('/amenities/:amenityId', adminController.deleteAmenity.bind(adminController));
+
+// System Notifications (targeted or broadcast)
+router.post('/notifications/send', adminController.sendNotification.bind(adminController));
+
+// App About Us / Support Settings
+router.get('/settings/about', adminController.getAboutSettings.bind(adminController));
+router.patch('/settings/about', adminController.updateAboutSettings.bind(adminController));
 
 // Audit Logs (immutable)
 // GET    /api/admin/audit-logs

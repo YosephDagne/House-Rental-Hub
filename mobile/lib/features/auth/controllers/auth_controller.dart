@@ -77,11 +77,24 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  void toggleTheme() {
-    themeModeNotifier.value = themeModeNotifier.value == ThemeMode.light
-        ? ThemeMode.dark
-        : ThemeMode.light;
+  void setThemeMode(ThemeMode mode) {
+    if (themeModeNotifier.value == mode) return;
+    themeModeNotifier.value = mode;
     notifyListeners();
+    final key = switch (mode) {
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+      ThemeMode.light => 'light',
+    };
+    _tokenStorage.setThemeMode(key);
+  }
+
+  void toggleTheme() {
+    setThemeMode(
+      themeModeNotifier.value == ThemeMode.light
+          ? ThemeMode.dark
+          : ThemeMode.light,
+    );
   }
 
   void setRememberMe(bool value) {
@@ -104,6 +117,12 @@ class AuthController extends ChangeNotifier {
       _rememberMe = await _tokenStorage.getRememberMe();
       _savedEmail = await _tokenStorage.getSavedEmail();
       _locale = Locale(await _tokenStorage.getPreferredLanguage());
+      final savedTheme = await _tokenStorage.getThemeMode();
+      themeModeNotifier.value = switch (savedTheme) {
+        'dark' => ThemeMode.dark,
+        'system' => ThemeMode.system,
+        _ => ThemeMode.light,
+      };
 
       final hasToken = await _tokenStorage.hasToken();
       if (!hasToken) {

@@ -1,4 +1,4 @@
-import { NotificationModel } from '../models/notification.model';
+﻿import { NotificationModel } from '../models/notification.model';
 import { BadRequestError } from '../utils/errors';
 import mongoose from 'mongoose';
 
@@ -35,7 +35,7 @@ export class NotificationService {
     const updated = await NotificationModel.findOneAndUpdate(
       { _id: notificationId, user: userId },
       { isRead: true },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     return updated;

@@ -350,7 +350,10 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
     final result = await widget.propertyController.createProperty(payload);
     if (!mounted) return;
     if (result.isSuccess) {
-      _showMessage('Property submitted successfully!', isError: false);
+      _showMessage(
+        'Your property has been submitted successfully and is awaiting admin approval.',
+        isError: false,
+      );
       Navigator.of(context).pop(result.data);
     } else {
       _showMessage(

@@ -10,26 +10,6 @@ export function registerUnauthorizedHandler(handler: () => void): void {
   onUnauthorizedCallback = handler;
 }
 
-/**
- * Legacy no-ops preserved so imports stay clean.
- * Admin JWTs are now stored strictly in HttpOnly cookies set by the Next.js BFF.
- */
-export function getAccessToken(): string | null {
-  return null;
-}
-
-export function getRefreshToken(): string | null {
-  return null;
-}
-
-export function getStoredUser<T = unknown>(): T | null {
-  return null;
-}
-
-export function setAuthSession(): void {
-  // Handled by HttpOnly cookies via /api/auth/login
-}
-
 export function clearAuthSession(): void {
   if (typeof window === 'undefined') return;
   // Clean up any legacy tokens left over from earlier versions

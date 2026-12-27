@@ -142,10 +142,10 @@ export const config = {
   cloudinary: cloudinaryConfig,
   sms: smsConfig,
   features: {
-    // In production, new non-draft listings require admin review unless explicitly opted in.
+    // New non-draft listings always enter PENDING_REVIEW unless explicitly opted in.
     autoPublishListings: parseBoolEnv(
       process.env.AUTO_PUBLISH_LISTINGS,
-      !isProduction
+      false
     ),
     enableBackgroundJobs: parseBoolEnv(
       process.env.ENABLE_BACKGROUND_JOBS,

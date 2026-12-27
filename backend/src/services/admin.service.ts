@@ -2,9 +2,14 @@ import mongoose from "mongoose";
 import { UserModel, USER_ROLES } from "../models/user.model";
 import { PropertyModel } from "../models/property.model";
 import { ReportModel } from "../models/report.model";
-import { InquiryModel } from "../models/inquiry.model";
-import { NotFoundError, BadRequestError } from "../utils/errors";
-import { createNotification } from "../models/notification.model";
+import { InquiryModel, INQUIRY_STATUSES } from "../models/inquiry.model";
+import { RentalRequestModel } from "../models/rental-request.model";
+import { AgentApplicationModel } from "../models/agent-application.model";
+import { AdminAuditLogModel } from "../models/admin-audit-log.model";
+import { LocationModel } from "../models/location.model";
+import { AmenityModel } from "../models/amenity.model";
+import { NotificationModel, createNotification } from "../models/notification.model";
+import { NotFoundError, BadRequestError, ConflictError } from "../utils/errors";
 import { escapeRegex } from "../utils/regex";
 import { agentApplicationService } from "./agent-application.service";
 
@@ -15,20 +20,31 @@ export class AdminService {
       totalProperties,
       activeProperties,
       pendingProperties,
+      rejectedProperties,
       totalInquiries,
       totalReports,
       pendingReports,
+      totalAgentApplications,
+      pendingAgentApplications,
+      totalRentalRequests,
+      activeRentalRequests,
       usersByRole,
       propertiesByType,
       propertiesByCity,
+      recentActivities,
     ] = await Promise.all([
       UserModel.countDocuments({ isActive: true }),
       PropertyModel.countDocuments(),
       PropertyModel.countDocuments({ status: "ACTIVE" }),
       PropertyModel.countDocuments({ status: "PENDING_REVIEW" }),
+      PropertyModel.countDocuments({ status: "REJECTED" }),
       InquiryModel.countDocuments(),
       ReportModel.countDocuments(),
       ReportModel.countDocuments({ status: "PENDING" }),
+      AgentApplicationModel.countDocuments(),
+      AgentApplicationModel.countDocuments({ status: "PENDING" }),
+      RentalRequestModel.countDocuments(),
+      RentalRequestModel.countDocuments({ status: "ACTIVE" }),
       UserModel.aggregate([
         { $group: { _id: "$role", count: { $sum: 1 } } },
         { $sort: { _id: 1 } },
@@ -45,6 +61,11 @@ export class AdminService {
         { $sort: { count: -1 } },
         { $limit: 10 },
       ]),
+      AdminAuditLogModel.find()
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .populate("adminId", "fullName role")
+        .lean(),
     ]);
 
     return {
@@ -59,11 +80,21 @@ export class AdminService {
         total: totalProperties,
         active: activeProperties,
         pendingReview: pendingProperties,
+        rejected: rejectedProperties,
         byType: propertiesByType,
         topCities: propertiesByCity,
       },
+      agentApplications: {
+        total: totalAgentApplications,
+        pending: pendingAgentApplications,
+      },
+      rentalRequests: {
+        total: totalRentalRequests,
+        active: activeRentalRequests,
+      },
       inquiries: { total: totalInquiries },
       reports: { total: totalReports, pending: pendingReports },
+      recentActivities,
     };
   }
 
@@ -155,7 +186,7 @@ export class AdminService {
     }
 
     const updated = await UserModel.findByIdAndUpdate(targetUserId, patch, {
-      new: true,
+      returnDocument: 'after',
     }).select("-password");
 
     if (updates.isVerified === true) {
@@ -184,7 +215,13 @@ export class AdminService {
     const property = await PropertyModel.findById(propertyId);
     if (!property) throw new NotFoundError("Property not found.");
 
+    const trimmedNote = (note || "").trim();
+    if (action === "REJECT" && !trimmedNote) {
+      throw new BadRequestError("A rejection reason is required.");
+    }
+
     const newStatus = action === "APPROVE" ? "ACTIVE" : "REJECTED";
+    const statusChanged = property.status !== newStatus;
     const ownerId =
       (property.owner as any)?.toString?.() || property.owner?.toString();
 
@@ -192,7 +229,7 @@ export class AdminService {
       propertyId,
       {
         status: newStatus,
-        verificationNote: note || "",
+        verificationNote: action === "REJECT" ? trimmedNote : trimmedNote || "",
         verifiedBy: adminId,
         verifiedAt: new Date(),
         expiresAt:
@@ -201,21 +238,23 @@ export class AdminService {
             : null,
         availabilityReminderSentAt: null,
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
-    // Notify property owner
-    await createNotification({
-      userId: ownerId,
-      type: action === "APPROVE" ? "PROPERTY_APPROVED" : "PROPERTY_REJECTED",
-      title: action === "APPROVE" ? "Property Approved" : "Property Rejected",
-      body:
-        action === "APPROVE"
-          ? `Your property "${property.title}" has been approved and is now live.`
-          : `Your property "${property.title}" was not approved. ${note || ""}`,
-      referenceId: propertyId,
-      referenceType: "Property",
-    });
+    // Avoid duplicate notifications if admin repeats the same action
+    if (statusChanged) {
+      await createNotification({
+        userId: ownerId,
+        type: action === "APPROVE" ? "PROPERTY_APPROVED" : "PROPERTY_REJECTED",
+        title: action === "APPROVE" ? "Property Approved" : "Property Rejected",
+        body:
+          action === "APPROVE"
+            ? `Your property "${property.title}" has been approved and is now live.`
+            : `Your property "${property.title}" was not approved. Reason: ${trimmedNote}`,
+        referenceId: propertyId,
+        referenceType: "Property",
+      });
+    }
 
     return updated;
   }
@@ -226,6 +265,7 @@ export class AdminService {
       limit?: number;
       status?: string;
       city?: string;
+      search?: string;
     } = {},
   ): Promise<any> {
     const page = Math.max(1, options.page || 1);
@@ -239,6 +279,10 @@ export class AdminService {
         $regex: escapeRegex(options.city.trim()),
         $options: "i",
       };
+    }
+    if (options.search?.trim()) {
+      const re = { $regex: escapeRegex(options.search.trim()), $options: "i" };
+      filter.$or = [{ title: re }, { description: re }, { "location.city": re }, { "location.subCity": re }];
     }
 
     const [properties, total] = await Promise.all([
@@ -310,7 +354,7 @@ export class AdminService {
       );
     }
     const updated = await PropertyModel.findByIdAndUpdate(propertyId, patch, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!updated) throw new NotFoundError("Property not found.");
     return updated.toJSON({ virtuals: true });
@@ -360,7 +404,7 @@ export class AdminService {
         reviewedBy: adminId,
         reviewedAt: new Date(),
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (action === "RESOLVED" && suspendProperty && report.property) {
@@ -372,6 +416,352 @@ export class AdminService {
     }
 
     return updated;
+  }
+
+  // â”€â”€ Admin Property Edit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  async updateProperty(
+    propertyId: string,
+    updates: {
+      title?: string;
+      description?: string;
+      status?: string;
+      priceAmount?: number;
+      bedrooms?: number;
+      bathrooms?: number;
+      area?: number;
+      isAvailable?: boolean;
+      verificationNote?: string;
+    },
+  ): Promise<any> {
+    if (!mongoose.Types.ObjectId.isValid(propertyId)) {
+      throw new BadRequestError("Invalid property ID.");
+    }
+    const existing = await PropertyModel.findById(propertyId);
+    if (!existing) throw new NotFoundError("Property not found.");
+
+    const allowedStatuses = new Set([
+      "ACTIVE",
+      "DRAFT",
+      "PENDING_REVIEW",
+      "REJECTED",
+      "INACTIVE",
+      "RENTED",
+      "SOLD",
+      "EXPIRED",
+      "SUSPENDED",
+    ]);
+
+    const patch: Record<string, any> = {};
+    if (typeof updates.title === "string" && updates.title.trim()) {
+      patch.title = updates.title.trim();
+    }
+    if (typeof updates.description === "string") {
+      patch.description = updates.description.trim();
+    }
+    if (typeof updates.status === "string" && updates.status.trim()) {
+      const normalized = updates.status.trim().toUpperCase();
+      if (!allowedStatuses.has(normalized)) {
+        throw new BadRequestError(`Invalid property status: ${normalized}`);
+      }
+      patch.status = normalized;
+    }
+    if (updates.priceAmount !== undefined) {
+      const amount = Number(updates.priceAmount);
+      if (!Number.isFinite(amount) || amount < 0) {
+        throw new BadRequestError("Price amount must be a valid non-negative number.");
+      }
+      patch["price.amount"] = amount;
+    }
+    if (updates.bedrooms !== undefined) {
+      patch.bedrooms = Math.max(0, Number(updates.bedrooms) || 0);
+    }
+    if (updates.bathrooms !== undefined) {
+      patch.bathrooms = Math.max(0, Number(updates.bathrooms) || 0);
+    }
+    if (updates.area !== undefined) {
+      patch.area = Math.max(0, Number(updates.area) || 0);
+    }
+    if (typeof updates.isAvailable === "boolean") {
+      patch.isAvailable = updates.isAvailable;
+    }
+    if (typeof updates.verificationNote === "string") {
+      patch.verificationNote = updates.verificationNote.trim();
+    }
+
+    if (Object.keys(patch).length === 0) {
+      throw new BadRequestError("No valid fields provided for update.");
+    }
+
+    const updated = await PropertyModel.findByIdAndUpdate(propertyId, { $set: patch }, { returnDocument: 'after' });
+    return updated?.toJSON({ virtuals: true });
+  }
+
+  // â”€â”€ Admin Locations CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  async getAllLocations(params: { type?: string; region?: string; city?: string } = {}) {
+    const filter: Record<string, any> = {};
+    if (params.type) filter.type = params.type.toUpperCase();
+    if (params.region?.trim()) filter.region = { $regex: escapeRegex(params.region.trim()), $options: "i" };
+    if (params.city?.trim()) filter.city = { $regex: escapeRegex(params.city.trim()), $options: "i" };
+    const locations = await LocationModel.find(filter).sort({ type: 1, order: 1, name: 1 });
+    return locations.map((l) => l.toJSON({ virtuals: true }));
+  }
+
+  async createLocation(data: {
+    type: "REGION" | "CITY" | "SUB_CITY" | "WOREDA" | "NEIGHBORHOOD";
+    name: string;
+    nameAmharic?: string;
+    region?: string;
+    city?: string;
+    parentName?: string;
+    order?: number;
+  }) {
+    const type = (data.type || "").toUpperCase() as
+      | "REGION"
+      | "CITY"
+      | "SUB_CITY"
+      | "WOREDA"
+      | "NEIGHBORHOOD";
+    if (!["REGION", "CITY", "SUB_CITY", "WOREDA", "NEIGHBORHOOD"].includes(type)) {
+      throw new BadRequestError("Invalid location type.");
+    }
+    const name = (data.name || "").trim();
+    if (!name) throw new BadRequestError("Location name is required.");
+
+    const slugBase = [type, data.region, data.city, name]
+      .filter(Boolean)
+      .join("-")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+    const existing = await LocationModel.findOne({ slug: slugBase });
+    if (existing) throw new ConflictError("Location already exists.");
+
+    const created = await LocationModel.create({
+      type,
+      name,
+      nameAmharic: (data.nameAmharic || "").trim(),
+      region: (data.region || (type === "REGION" ? name : "")).trim(),
+      city: (data.city || (type === "CITY" ? name : "")).trim(),
+      parentName: (data.parentName || "").trim(),
+      slug: slugBase,
+      isActive: true,
+      order: Number(data.order) || 0,
+    });
+    return created.toJSON({ virtuals: true });
+  }
+
+  async updateLocation(
+    id: string,
+    updates: { name?: string; nameAmharic?: string; isActive?: boolean; order?: number },
+  ) {
+    if (!mongoose.Types.ObjectId.isValid(id)) throw new BadRequestError("Invalid location ID.");
+    const patch: Record<string, any> = {};
+    if (typeof updates.name === "string" && updates.name.trim()) patch.name = updates.name.trim();
+    if (typeof updates.nameAmharic === "string") patch.nameAmharic = updates.nameAmharic.trim();
+    if (typeof updates.isActive === "boolean") patch.isActive = updates.isActive;
+    if (updates.order !== undefined) patch.order = Number(updates.order) || 0;
+
+    const updated = await LocationModel.findByIdAndUpdate(id, { $set: patch }, { returnDocument: 'after' });
+    if (!updated) throw new NotFoundError("Location not found.");
+    return updated.toJSON({ virtuals: true });
+  }
+
+  async deleteLocation(id: string) {
+    if (!mongoose.Types.ObjectId.isValid(id)) throw new BadRequestError("Invalid location ID.");
+    const loc = await LocationModel.findById(id);
+    if (!loc) throw new NotFoundError("Location not found.");
+
+    // Guard against deleting locations referenced by properties or child locations
+    const propFilter =
+      loc.type === "REGION"
+        ? { "location.region": loc.name }
+        : loc.type === "CITY"
+          ? { "location.city": loc.name }
+          : loc.type === "SUB_CITY"
+            ? { "location.subCity": loc.name }
+            : { "location.neighborhood": loc.name };
+
+    const [referencedProps, childCount] = await Promise.all([
+      PropertyModel.countDocuments(propFilter),
+      LocationModel.countDocuments({ parentId: loc._id }),
+    ]);
+
+    if (referencedProps > 0) {
+      throw new ConflictError(
+        `Cannot delete "${loc.name}" because ${referencedProps} propert${referencedProps === 1 ? "y references" : "ies reference"} it.`,
+      );
+    }
+    if (childCount > 0) {
+      throw new ConflictError(`Cannot delete "${loc.name}" because it has child locations.`);
+    }
+
+    await LocationModel.findByIdAndDelete(id);
+    return { deletedId: id, name: loc.name };
+  }
+
+  // â”€â”€ Admin Amenities CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  async getAllAmenities() {
+    const amenities = await AmenityModel.find().sort({ category: 1, order: 1, name: 1 });
+    return amenities.map((a) => a.toJSON({ virtuals: true }));
+  }
+
+  async createAmenity(data: { name: string; nameAmharic?: string; category: string; icon?: string; order?: number }) {
+    const name = (data.name || "").trim();
+    const category = (data.category || "").trim().toLowerCase();
+    if (!name) throw new BadRequestError("Amenity name is required.");
+    if (!category) throw new BadRequestError("Amenity category is required.");
+
+    const existing = await AmenityModel.findOne({ name: { $regex: `^${escapeRegex(name)}$`, $options: "i" } });
+    if (existing) throw new ConflictError("Amenity already exists.");
+
+    const created = await AmenityModel.create({
+      name,
+      nameAmharic: (data.nameAmharic || "").trim(),
+      category,
+      icon: (data.icon || "").trim(),
+      isActive: true,
+      order: Number(data.order) || 0,
+    });
+    return created.toJSON({ virtuals: true });
+  }
+
+  async updateAmenity(
+    id: string,
+    updates: { name?: string; nameAmharic?: string; category?: string; icon?: string; isActive?: boolean; order?: number },
+  ) {
+    if (!mongoose.Types.ObjectId.isValid(id)) throw new BadRequestError("Invalid amenity ID.");
+    const patch: Record<string, any> = {};
+    if (typeof updates.name === "string" && updates.name.trim()) patch.name = updates.name.trim();
+    if (typeof updates.nameAmharic === "string") patch.nameAmharic = updates.nameAmharic.trim();
+    if (typeof updates.category === "string" && updates.category.trim()) patch.category = updates.category.trim().toLowerCase();
+    if (typeof updates.icon === "string") patch.icon = updates.icon.trim();
+    if (typeof updates.isActive === "boolean") patch.isActive = updates.isActive;
+    if (updates.order !== undefined) patch.order = Number(updates.order) || 0;
+
+    const updated = await AmenityModel.findByIdAndUpdate(id, { $set: patch }, { returnDocument: 'after' });
+    if (!updated) throw new NotFoundError("Amenity not found.");
+    return updated.toJSON({ virtuals: true });
+  }
+
+  async deleteAmenity(id: string) {
+    if (!mongoose.Types.ObjectId.isValid(id)) throw new BadRequestError("Invalid amenity ID.");
+    const amenity = await AmenityModel.findById(id);
+    if (!amenity) throw new NotFoundError("Amenity not found.");
+
+    const referencedCount = await PropertyModel.countDocuments({ amenities: amenity.name });
+    if (referencedCount > 0) {
+      throw new ConflictError(
+        `Cannot delete "${amenity.name}" because ${referencedCount} propert${referencedCount === 1 ? "y uses" : "ies use"} it.`,
+      );
+    }
+
+    await AmenityModel.findByIdAndDelete(id);
+    return { deletedId: id, name: amenity.name };
+  }
+
+  // â”€â”€ Admin Notifications (Targeted / Broadcast) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  async sendAdminNotification(data: {
+    title: string;
+    body: string;
+    userId?: string;
+    broadcast?: boolean;
+  }) {
+    const title = (data.title || "").trim();
+    const body = (data.body || "").trim();
+    if (!title || !body) {
+      throw new BadRequestError("Title and message body are required.");
+    }
+
+    if (data.broadcast) {
+      const activeUsers = await UserModel.find({ isActive: true }).select("_id").lean();
+      if (activeUsers.length === 0) return { deliveredCount: 0 };
+      const docs = activeUsers.map((u) => ({
+        user: u._id,
+        type: "SYSTEM",
+        title,
+        body,
+        referenceType: "System",
+        isRead: false,
+      }));
+      await NotificationModel.insertMany(docs, { ordered: false });
+      return { deliveredCount: docs.length, mode: "broadcast" };
+    }
+
+    if (!data.userId || !mongoose.Types.ObjectId.isValid(data.userId)) {
+      throw new BadRequestError("Provide a valid userId or set broadcast=true.");
+    }
+    const targetUser = await UserModel.findById(data.userId).select("_id");
+    if (!targetUser) throw new NotFoundError("Target user not found.");
+
+    await createNotification({
+      userId: data.userId,
+      type: "SYSTEM",
+      title,
+      body,
+      referenceType: "System",
+    });
+    return { deliveredCount: 1, mode: "targeted", userId: data.userId };
+  }
+
+  // ── Admin Inquiries Management ─────────────────────────────────────────────
+  async getInquiries(options: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    search?: string;
+  } = {}) {
+    const page = Math.max(1, options.page || 1);
+    const limit = Math.min(100, Math.max(1, options.limit || 20));
+    const skip = (page - 1) * limit;
+
+    const filter: Record<string, any> = {};
+    if (options.status) filter.status = options.status.toUpperCase();
+    if (options.search?.trim()) {
+      const re = { $regex: escapeRegex(options.search.trim()), $options: "i" };
+      filter.$or = [{ message: re }, { contactPhone: re }, { contactEmail: re }];
+    }
+
+    const [inquiries, total] = await Promise.all([
+      InquiryModel.find(filter)
+        .populate("property", "title location status")
+        .populate("sender", "fullName phone email")
+        .populate("receiver", "fullName phone email")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean({ virtuals: true }),
+      InquiryModel.countDocuments(filter),
+    ]);
+
+    return {
+      inquiries,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
+  async updateInquiryStatus(inquiryId: string, status: string) {
+    if (!mongoose.Types.ObjectId.isValid(inquiryId)) {
+      throw new BadRequestError("Invalid inquiry ID.");
+    }
+    const normalized = status.trim().toUpperCase();
+    if (!INQUIRY_STATUSES.includes(normalized as any)) {
+      throw new BadRequestError(`Status must be one of: ${INQUIRY_STATUSES.join(", ")}.`);
+    }
+    const updated = await InquiryModel.findByIdAndUpdate(
+      inquiryId,
+      { $set: { status: normalized } },
+      { returnDocument: "after" },
+    )
+      .populate("property", "title location status")
+      .populate("sender", "fullName phone email")
+      .populate("receiver", "fullName phone email");
+
+    if (!updated) throw new NotFoundError("Inquiry not found.");
+    return updated.toJSON({ virtuals: true });
   }
 }
 

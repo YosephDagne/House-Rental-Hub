@@ -1,5 +1,21 @@
 import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+
+export function verifySameOrigin(request: NextRequest): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return true; // Non-browser clients / same-origin requests without Origin header
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const requestHost = (
+      request.headers.get('x-forwarded-host') ||
+      request.headers.get('host') ||
+      request.nextUrl.host
+    ).toLowerCase();
+    return originHost === requestHost;
+  } catch {
+    return false;
+  }
+}
 
 export const BACKEND_API_URL = (
   process.env.API_BASE_URL ||

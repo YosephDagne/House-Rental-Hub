@@ -3,6 +3,7 @@ import {
   AgentApplication,
   AgentItem,
   AmenityItem,
+  AuditLogItem,
   DashboardStats,
   LocationItem,
   NotificationItem,
@@ -32,9 +33,28 @@ export const adminService = {
     limit?: number;
     status?: string;
     city?: string;
+    search?: string;
   }): Promise<{ properties: Property[] } & ListMeta> {
     const res = await apiClient.get('/api/admin/properties', { params });
     return res.data.data;
+  },
+
+  async updateProperty(
+    propertyId: string,
+    patch: {
+      title?: string;
+      description?: string;
+      status?: string;
+      priceAmount?: number;
+      bedrooms?: number;
+      bathrooms?: number;
+      area?: number;
+      isAvailable?: boolean;
+      verificationNote?: string;
+    },
+  ): Promise<Property> {
+    const res = await apiClient.patch(`/api/admin/properties/${propertyId}`, patch);
+    return res.data.data.property as Property;
   },
 
   async verifyProperty(
@@ -175,6 +195,34 @@ export const adminService = {
     await apiClient.delete(`/api/rental-requests/${requestId}`);
   },
 
+  // Inquiries (Admin)
+  async getInquiries(params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    search?: string;
+  }): Promise<{
+    inquiries: Array<{
+      id?: string;
+      _id?: string;
+      type?: string;
+      message: string;
+      status: string;
+      contactPhone?: string;
+      property?: { title?: string } | string;
+      sender?: { fullName?: string; phone?: string } | string;
+      receiver?: { fullName?: string; phone?: string } | string;
+      createdAt?: string;
+    }>;
+  } & ListMeta> {
+    const res = await apiClient.get('/api/admin/inquiries', { params });
+    return res.data.data;
+  },
+
+  async updateInquiryStatus(inquiryId: string, status: string): Promise<void> {
+    await apiClient.patch(`/api/admin/inquiries/${inquiryId}/status`, { status });
+  },
+
   // Reports
   async getReports(params: {
     page?: number;
@@ -198,31 +246,119 @@ export const adminService = {
     return res.data.data.report as ReportItem;
   },
 
-  // Locations & Amenities (read-only APIs)
-  async getRegions(): Promise<LocationItem[]> {
-    const res = await apiClient.get('/api/locations/regions');
-    return (res.data?.data?.regions ?? res.data?.data ?? []) as LocationItem[];
+  // Note: /api/admin/properties and /api/admin/users handle pagination, search, and filters.
+  async getAdminLocations(params?: {
+    type?: string;
+    region?: string;
+    city?: string;
+  }): Promise<LocationItem[]> {
+    const res = await apiClient.get('/api/admin/locations', { params });
+    return (res.data?.data?.locations ?? []) as LocationItem[];
   },
 
-  async getCities(region: string): Promise<LocationItem[]> {
-    const res = await apiClient.get('/api/locations/cities', {
-      params: { region },
-    });
-    return (res.data?.data?.cities ?? res.data?.data ?? []) as LocationItem[];
+  async createLocation(data: {
+    type: 'REGION' | 'CITY' | 'SUB_CITY' | 'WOREDA' | 'NEIGHBORHOOD';
+    name: string;
+    nameAmharic?: string;
+    region?: string;
+    city?: string;
+    order?: number;
+  }): Promise<LocationItem> {
+    const res = await apiClient.post('/api/admin/locations', data);
+    return res.data.data.location as LocationItem;
   },
 
-  async getSubCities(city: string): Promise<LocationItem[]> {
-    const res = await apiClient.get('/api/locations/sub-cities', {
-      params: { city },
-    });
-    return (res.data?.data?.subCities ??
-      res.data?.data ??
-      []) as LocationItem[];
+  async updateLocation(
+    id: string,
+    patch: { name?: string; nameAmharic?: string; isActive?: boolean; order?: number },
+  ): Promise<LocationItem> {
+    const res = await apiClient.patch(`/api/admin/locations/${id}`, patch);
+    return res.data.data.location as LocationItem;
   },
 
-  async getAmenities(): Promise<AmenityItem[]> {
-    const res = await apiClient.get('/api/locations/amenities');
-    return (res.data?.data?.amenities ?? res.data?.data ?? []) as AmenityItem[];
+  async deleteLocation(id: string): Promise<void> {
+    await apiClient.delete(`/api/admin/locations/${id}`);
+  },
+
+  async getAdminAmenities(): Promise<AmenityItem[]> {
+    const res = await apiClient.get('/api/admin/amenities');
+    return (res.data?.data?.amenities ?? []) as AmenityItem[];
+  },
+
+  async createAmenity(data: {
+    name: string;
+    nameAmharic?: string;
+    category: string;
+    icon?: string;
+    order?: number;
+  }): Promise<AmenityItem> {
+    const res = await apiClient.post('/api/admin/amenities', data);
+    return res.data.data.amenity as AmenityItem;
+  },
+
+  async updateAmenity(
+    id: string,
+    patch: {
+      name?: string;
+      nameAmharic?: string;
+      category?: string;
+      icon?: string;
+      isActive?: boolean;
+      order?: number;
+    },
+  ): Promise<AmenityItem> {
+    const res = await apiClient.patch(`/api/admin/amenities/${id}`, patch);
+    return res.data.data.amenity as AmenityItem;
+  },
+
+  async deleteAmenity(id: string): Promise<void> {
+    await apiClient.delete(`/api/admin/amenities/${id}`);
+  },
+
+  async sendAdminNotification(data: {
+    title: string;
+    body: string;
+    userId?: string;
+    broadcast?: boolean;
+  }): Promise<{ deliveredCount: number; mode?: string }> {
+    const res = await apiClient.post('/api/admin/notifications/send', data);
+    return res.data.data as { deliveredCount: number; mode?: string };
+  },
+
+  // Audit Logs
+  async getAuditLogs(params: {
+    page?: number;
+    limit?: number;
+    action?: string;
+    targetEntity?: string;
+  }): Promise<{ logs: AuditLogItem[] } & ListMeta> {
+    const res = await apiClient.get('/api/admin/audit-logs', { params });
+    return res.data.data;
+  },
+
+  // App About Us / Support Settings
+  async getAboutSettings(): Promise<{
+    appName: string;
+    supportPhone: string;
+    supportEmail: string;
+    websiteUrl: string;
+    privacyPolicy: string;
+    termsOfService: string;
+  }> {
+    const res = await apiClient.get('/api/admin/settings/about');
+    return res.data.data.about;
+  },
+
+  async updateAboutSettings(data: {
+    appName: string;
+    supportPhone: string;
+    supportEmail: string;
+    websiteUrl: string;
+    privacyPolicy: string;
+    termsOfService: string;
+  }) {
+    const res = await apiClient.patch('/api/admin/settings/about', data);
+    return res.data.data.about;
   },
 
   // Notifications

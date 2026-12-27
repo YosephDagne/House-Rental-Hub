@@ -233,10 +233,20 @@ class _LandlordPropertiesScreenState extends State<LandlordPropertiesScreen> {
                             Expanded(
                               child: _buildStatCard(
                                 context,
+                                label: 'Pending',
+                                value:
+                                    '${myProps.where((p) => p.status == PropertyStatus.pendingReview).length}',
+                                color: const Color(0xFFF59E0B),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _buildStatCard(
+                                context,
                                 label: 'Drafts',
                                 value:
                                     '${myProps.where((p) => p.status == PropertyStatus.draft).length}',
-                                color: const Color(0xFFF59E0B),
+                                color: const Color(0xFF6B7280),
                               ),
                             ),
                             const SizedBox(width: 8),

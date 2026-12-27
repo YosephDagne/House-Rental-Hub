@@ -1,4 +1,4 @@
-import crypto from "crypto";
+﻿import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { config } from "../config/env";
@@ -167,7 +167,7 @@ export class AuthService {
         expiresAt,
         attempts: 0,
       },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
 
     const smsResult = await smsService.sendOtpSms(
@@ -389,7 +389,7 @@ export class AuthService {
         otpPurpose: null,
         otpAttempts: 0,
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updated) {
@@ -717,7 +717,7 @@ export class AuthService {
     if (updates.socialLinks) patch.socialLinks = updates.socialLinks;
 
     const updated = await UserModel.findByIdAndUpdate(userId, patch, {
-      new: true,
+      returnDocument: 'after',
     });
     if (!updated) throw new NotFoundError("Failed to update profile.");
 
@@ -817,7 +817,7 @@ export class AuthService {
   }
 
   /**
-   * Forgot password — generates a single-use RESET_PASSWORD OTP for phone recovery
+   * Forgot password â€” generates a single-use RESET_PASSWORD OTP for phone recovery
    * while returning a consistent message to prevent user enumeration.
    */
   async forgotPassword(
@@ -1066,7 +1066,7 @@ export class AuthService {
         otpPurpose: null,
         otpAttempts: 0,
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updated) {

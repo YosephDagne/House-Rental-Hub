@@ -469,5 +469,43 @@ void main() {
         expect(await storage.hasToken(), isFalse);
       },
     );
+
+    test('ThemeMode persists across AuthController restarts', () async {
+      TokenStorage.resetForTesting();
+      SharedPreferences.setMockInitialValues({});
+      final storage = await TokenStorage.getInstance();
+      final client = MockHttpClient();
+      final authService = AuthService(
+        apiService: ApiService(client: client),
+        tokenStorage: storage,
+      );
+
+      final controller1 = AuthController(
+        authService: authService,
+        tokenStorage: storage,
+      );
+      expect(controller1.themeMode, ThemeMode.light);
+
+      controller1.setThemeMode(ThemeMode.dark);
+      await Future<void>.delayed(Duration.zero);
+      expect(await storage.getThemeMode(), 'dark');
+
+      // Simulate restart with fresh AuthController reading same storage
+      final controller2 = AuthController(
+        authService: authService,
+        tokenStorage: storage,
+      );
+      await controller2.checkAuthStatus();
+      expect(controller2.themeMode, ThemeMode.dark);
+
+      controller2.setThemeMode(ThemeMode.system);
+      await Future<void>.delayed(Duration.zero);
+      final controller3 = AuthController(
+        authService: authService,
+        tokenStorage: storage,
+      );
+      await controller3.checkAuthStatus();
+      expect(controller3.themeMode, ThemeMode.system);
+    });
   });
 }

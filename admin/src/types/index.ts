@@ -4,6 +4,7 @@ export type PropertyStatus =
   | 'ACTIVE'
   | 'DRAFT'
   | 'PENDING_REVIEW'
+  | 'REJECTED'
   | 'INACTIVE'
   | 'RENTED'
   | 'SOLD'
@@ -180,19 +181,41 @@ export interface NotificationItem {
 export interface LocationItem {
   id?: string;
   _id?: string;
+  type?: 'REGION' | 'CITY' | 'SUB_CITY' | 'WOREDA' | 'NEIGHBORHOOD';
   name: string;
+  nameAmharic?: string;
   code?: string;
   region?: string;
   city?: string;
   subCity?: string;
+  parentName?: string;
+  isActive?: boolean;
+  order?: number;
 }
 
 export interface AmenityItem {
   id?: string;
   _id?: string;
   name: string;
+  nameAmharic?: string;
   category?: string;
   icon?: string;
+  isActive?: boolean;
+  order?: number;
+}
+
+export interface AuditLogItem {
+  _id?: string;
+  id?: string;
+  adminId?: { _id?: string; fullName?: string; role?: string } | string;
+  action: string;
+  targetEntity: string;
+  targetId: string;
+  previousValue?: Record<string, unknown>;
+  updatedValue?: Record<string, unknown>;
+  reason?: string;
+  requestId?: string;
+  createdAt?: string;
 }
 
 export interface DashboardStats {
@@ -204,8 +227,17 @@ export interface DashboardStats {
     total: number;
     active: number;
     pendingReview: number;
+    rejected?: number;
     byType: { _id: string; count: number }[];
     topCities: { _id: string; count: number }[];
+  };
+  agentApplications?: {
+    total: number;
+    pending: number;
+  };
+  rentalRequests?: {
+    total: number;
+    active: number;
   };
   inquiries: {
     total: number;
@@ -214,6 +246,7 @@ export interface DashboardStats {
     total: number;
     pending: number;
   };
+  recentActivities?: AuditLogItem[];
 }
 
 export interface ApiResponse<T> {

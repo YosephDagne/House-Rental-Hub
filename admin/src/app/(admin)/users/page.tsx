@@ -61,6 +61,17 @@ export default function UsersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roleFilter]);
 
+  const handleRoleChange = async (user: User, nextRole: string) => {
+    const id = user.id || user._id || '';
+    try {
+      await adminService.updateUser(id, { role: nextRole });
+      showToast(`Role updated to ${nextRole}.`);
+      await load(page);
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    }
+  };
+
   const handleToggleVerify = async (user: User) => {
     const id = user.id || user._id || '';
     try {
@@ -182,9 +193,20 @@ export default function UsersPage() {
                           {u.phone || u.phoneNumber || '—'}
                         </td>
                         <td className="px-4 py-3">
-                          <Badge variant={u.role === 'ADMIN' ? 'info' : 'neutral'}>
-                            {u.role}
-                          </Badge>
+                          {u.role === 'ADMIN' ? (
+                            <Badge variant="info">ADMIN</Badge>
+                          ) : (
+                            <select
+                              value={u.role}
+                              onChange={(e) => handleRoleChange(u, e.target.value)}
+                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                            >
+                              <option value="TENANT">TENANT</option>
+                              <option value="BUYER">BUYER</option>
+                              <option value="LANDLORD">LANDLORD</option>
+                              <option value="AGENT">AGENT</option>
+                            </select>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <Badge variant={u.isIdentityVerified ? 'success' : 'neutral'}>

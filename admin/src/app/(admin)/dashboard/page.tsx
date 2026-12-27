@@ -49,6 +49,9 @@ export default function DashboardPage() {
     { label: 'Total Properties', value: stats.properties.total, icon: Building2 },
     { label: 'Active Listings', value: stats.properties.active, icon: CheckCircle2 },
     { label: 'Pending Review', value: stats.properties.pendingReview, icon: Clock },
+    { label: 'Rejected Listings', value: stats.properties.rejected ?? 0, icon: Flag },
+    { label: 'Pending Agent Apps', value: stats.agentApplications?.pending ?? 0, icon: Users },
+    { label: 'Active Rental Requests', value: stats.rentalRequests?.active ?? 0, icon: MessageSquare },
     { label: 'Total Inquiries', value: stats.inquiries.total, icon: MessageSquare },
     { label: 'Pending Reports', value: stats.reports.pending, icon: Flag },
   ];

@@ -72,14 +72,18 @@ const adminAuditLogSchema = new Schema<IAdminAuditLog>(
 adminAuditLogSchema.index({ createdAt: -1 });
 adminAuditLogSchema.index({ targetEntity: 1, targetId: 1, createdAt: -1 });
 
-// Enforce immutability at the Mongoose layer
-const blockMutation = function (next: (err?: Error) => void) {
-  next(new Error('AdminAuditLog records are immutable.'));
+// Enforce immutability at the Mongoose 9 layer (throw synchronously, no next callback)
+const blockMutation = function () {
+  throw new Error('AdminAuditLog records are immutable.');
 };
-adminAuditLogSchema.pre('updateOne', blockMutation as never);
-adminAuditLogSchema.pre('findOneAndUpdate', blockMutation as never);
-adminAuditLogSchema.pre('deleteOne', blockMutation as never);
-adminAuditLogSchema.pre('findOneAndDelete', blockMutation as never);
+adminAuditLogSchema.pre('updateOne', { document: false, query: true }, blockMutation);
+adminAuditLogSchema.pre('updateMany', { document: false, query: true }, blockMutation);
+adminAuditLogSchema.pre('replaceOne', { document: false, query: true }, blockMutation);
+adminAuditLogSchema.pre('findOneAndUpdate', blockMutation);
+adminAuditLogSchema.pre('findOneAndReplace', blockMutation);
+adminAuditLogSchema.pre('deleteOne', { document: false, query: true }, blockMutation);
+adminAuditLogSchema.pre('deleteMany', { document: false, query: true }, blockMutation);
+adminAuditLogSchema.pre('findOneAndDelete', blockMutation);
 
 export const AdminAuditLogModel = mongoose.model<IAdminAuditLog>(
   'AdminAuditLog',

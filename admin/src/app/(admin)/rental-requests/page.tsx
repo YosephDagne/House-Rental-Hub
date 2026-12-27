@@ -22,7 +22,8 @@ export default function RentalRequestsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
-  const [statusFilter, setStatusFilter] = useState('ACTIVE');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [searchFilter, setSearchFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<RentalRequest | null>(null);
@@ -37,6 +38,7 @@ export default function RentalRequestsPage() {
           page: targetPage,
           limit: 15,
           ...(statusFilter ? { status: statusFilter } : {}),
+          ...(searchFilter.trim() ? { search: searchFilter.trim() } : {}),
         });
         setRequests(res.requests ?? []);
         setPage(res.page ?? targetPage);
@@ -48,7 +50,7 @@ export default function RentalRequestsPage() {
         setLoading(false);
       }
     },
-    [page, statusFilter],
+    [page, statusFilter, searchFilter],
   );
 
   useEffect(() => {
@@ -119,10 +121,25 @@ export default function RentalRequestsPage() {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
         >
+          <option value="">All Statuses</option>
           <option value="ACTIVE">Active</option>
           <option value="FULFILLED">Fulfilled</option>
           <option value="CANCELLED">Cancelled</option>
         </select>
+        <input
+          type="text"
+          value={searchFilter}
+          onChange={(e) => setSearchFilter(e.target.value)}
+          placeholder="Search title, city, or area..."
+          className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+        />
+        <button
+          type="button"
+          onClick={() => load(1)}
+          className="rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c]"
+        >
+          Search
+        </button>
       </div>
 
       {error ? (

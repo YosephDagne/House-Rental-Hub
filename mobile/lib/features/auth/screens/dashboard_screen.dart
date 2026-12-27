@@ -5,14 +5,9 @@ import '../../properties/controllers/property_controller.dart';
 import '../../properties/models/property.dart';
 import '../../properties/services/property_service.dart';
 import '../../properties/screens/add_property_screen.dart';
-import '../../properties/screens/edit_property_screen.dart';
-import '../../properties/screens/landlord_properties_screen.dart';
 import '../../properties/screens/property_details_screen.dart';
 import '../../properties/screens/property_list_screen.dart';
-import '../../properties/widgets/property_card.dart';
 import '../../favorites/services/favorite_service.dart';
-import '../../inquiries/screens/inquiries_screen.dart';
-import '../../notifications/screens/notifications_screen.dart';
 import '../controllers/auth_controller.dart';
 import '../models/user_model.dart';
 import 'login_screen.dart';
@@ -90,23 +85,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _syncInitialData() {
     final user = widget.authController.currentUser;
-    final isOwner = user != null && (user.isLandlord || user.isAgent);
-    final key = isOwner ? 'owner:${user.id}' : 'public:${user?.id ?? 'guest'}';
+    final key = user != null ? 'user:${user.id}' : 'guest';
     if (_lastLoadedRoleKey == key) return;
     _lastLoadedRoleKey = key;
 
-    if (isOwner) {
-      _propertyController.loadMyProperties(refresh: true);
+    if (_propertyController.properties.isEmpty) {
+      _propertyController.loadProperties(refresh: true);
+    }
+    _loadHomeSections();
+    if (user != null) {
+      _loadFavoritesSnapshot();
     } else {
-      if (_propertyController.properties.isEmpty) {
-        _propertyController.loadProperties(refresh: true);
-      }
-      _loadHomeSections();
-      if (user != null) {
-        _loadFavoritesSnapshot();
-      } else {
-        setState(() => _savedPropertyIds.clear());
-      }
+      setState(() => _savedPropertyIds.clear());
     }
   }
 
@@ -237,70 +227,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return 'ETB $formatted / mo';
   }
 
-  Future<void> _handleOwnerDelete(Property property) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Property Listing?'),
-        content: Text(
-          'Are you sure you want to delete "${property.title}"? This cannot be undone.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      final res = await _propertyController.deleteProperty(property.id);
-      if (res.isSuccess && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Property removed successfully'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              _propertyController.errorMessage ?? 'Failed to delete property',
-            ),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _handleOwnerToggleAvailability(
-    Property property,
-    bool val,
-  ) async {
-    final res = await _propertyController.toggleAvailability(property.id, val);
-    if (res.isSuccess && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            val ? 'Property marked as Available' : 'Property listing paused',
-          ),
-          backgroundColor: AppColors.primary,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -310,21 +236,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       listenable: widget.authController,
       builder: (context, _) {
         final user = widget.authController.currentUser;
-        final isOwnerOrAgent =
-            user != null && (user.isLandlord || user.isAgent);
-
-        if (isOwnerOrAgent) {
-          return _buildOwnerScaffold(context, user, isDark);
-        }
-
+        // Always show the unified Home marketplace style (Featured / Sponsored / Recent)
+        // for all roles. Owner/Agent listing management lives on the Properties tab.
         return _buildPublicHomeScaffold(context, user, isDark);
       },
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   // 1. PUBLIC / GUEST / TENANT / BUYER HOME SCREEN (BROWSE-FIRST)
-  // ═══════════════════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   Widget _buildPublicHomeScaffold(
     BuildContext context,
     UserModel? user,
@@ -381,7 +302,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // ── Featured Listings ──────────────────────────────
+                        // â”€â”€ Featured Listings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Text(
@@ -440,7 +361,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: _buildEmptyHomeState(isDark),
                           ),
 
-                        // ── Sponsored Section ──────────────────────────────
+                        // â”€â”€ Sponsored Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                         if (sponsoredProps.isNotEmpty) ...[
                           const SizedBox(height: 18),
                           Padding(
@@ -513,7 +434,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                         const SizedBox(height: 20),
 
-                        // ── Recent Listings ────────────────────────────────
+                        // â”€â”€ Recent Listings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Text(
@@ -964,7 +885,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${property.area.toStringAsFixed(0)}m²',
+                          '${property.area.toStringAsFixed(0)}mÂ²',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 13.5,
@@ -1350,7 +1271,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       if (property.area > 0)
                         _buildRecentStatPill(
                           Icons.straighten_rounded,
-                          '${property.area.toStringAsFixed(0)}m²',
+                          '${property.area.toStringAsFixed(0)}mÂ²',
                           statBg,
                           statText,
                         ),
@@ -1482,514 +1403,4 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // 2. OWNER / LANDLORD / AGENT DASHBOARD (STRICTLY SCOPED TO OWN HOUSES)
-  // ═══════════════════════════════════════════════════════════════════════════
-  Widget _buildOwnerScaffold(
-    BuildContext context,
-    UserModel user,
-    bool isDark,
-  ) {
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        centerTitle: false,
-        titleSpacing: 16,
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: AppColors.secondary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(
-                Icons.home_outlined,
-                color: Color(0xFF102A3A),
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'BETORA',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded),
-            tooltip: 'Notifications',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-              color: isDark ? AppColors.secondaryLight : AppColors.navy,
-            ),
-            tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-            onPressed: widget.authController.toggleTheme,
-          ),
-          InkWell(
-            borderRadius: BorderRadius.circular(24),
-            onTap: () {
-              if (widget.onNavigateTab != null) {
-                widget.onNavigateTab!(3);
-              } else {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        ProfileScreen(authController: widget.authController),
-                  ),
-                );
-              }
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6.0,
-                vertical: 8.0,
-              ),
-              child: CircleAvatar(
-                radius: 17,
-                backgroundColor: AppColors.primary,
-                child: Text(
-                  user.initials,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: AppColors.primary,
-          onRefresh: () => _propertyController.loadMyProperties(refresh: true),
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 600),
-                child: _buildOwnerDashboardBody(context, user, isDark),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOwnerDashboardBody(
-    BuildContext context,
-    UserModel user,
-    bool isDark,
-  ) {
-    return ListenableBuilder(
-      listenable: _propertyController,
-      builder: (context, _) {
-        final myProps = _propertyController.myProperties;
-        final totalCount = myProps.length;
-        final activeCount = myProps.where((p) => p.isAvailable).length;
-        final pausedCount = totalCount - activeCount;
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: AppColors.heroGradient,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      user.role.displayName,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Selam, ${user.fullName}!',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Manage your own house listings, availability, and client inquiries.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white.withAlpha(220),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Owner Portfolio Stats
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: 'My Houses',
-                    value: '$totalCount',
-                    color: AppColors.navy,
-                    isDark: isDark,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: 'Available',
-                    value: '$activeCount',
-                    color: AppColors.primary,
-                    isDark: isDark,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    label: 'Paused',
-                    value: '$pausedCount',
-                    color: AppColors.secondary,
-                    isDark: isDark,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-
-            const Text(
-              'Manage Your Properties',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildActionCard(
-                    context,
-                    icon: Icons.add_home_work_rounded,
-                    title: 'Post Property',
-                    subtitle: 'Add a house or apartment',
-                    color: AppColors.primary,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => AddPropertyScreen(
-                            propertyController: _propertyController,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildActionCard(
-                    context,
-                    icon: Icons.chat_bubble_outline_rounded,
-                    title: 'Client Messages',
-                    subtitle: 'Inquiries & viewings',
-                    color: AppColors.navy,
-                    onTap: () {
-                      if (widget.onNavigateTab != null) {
-                        widget.onNavigateTab!(2);
-                      } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => InquiriesScreen(
-                              authController: widget.authController,
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'My House Listings',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                TextButton(
-                  onPressed: () {
-                    if (widget.onNavigateTab != null) {
-                      widget.onNavigateTab!(1);
-                    } else {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => LandlordPropertiesScreen(
-                            propertyController: _propertyController,
-                            authController: widget.authController,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Text(
-                    'Manage All',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            if (_propertyController.isLoadingMyProperties && myProps.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
-                child: Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                ),
-              )
-            else if (myProps.isEmpty)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.surfaceDark : Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isDark
-                        ? AppColors.borderDark
-                        : AppColors.borderLight,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primarySoft,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.home_work_rounded,
-                        size: 32,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'No properties published yet',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Publish your house, apartment, or villa on BetHome Ethiopia and start receiving calls and WhatsApp messages.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark
-                            ? Colors.white60
-                            : AppColors.textSecondaryLight,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      icon: const Icon(Icons.add_home_work_rounded),
-                      label: const Text('Publish Your First House'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.fromHeight(46),
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => AddPropertyScreen(
-                              propertyController: _propertyController,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              )
-            else
-              ...myProps.map(
-                (prop) => PropertyCard(
-                  property: prop,
-                  showLandlordControls: true,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PropertyDetailsScreen(
-                          property: prop,
-                          propertyController: _propertyController,
-                          authController: widget.authController,
-                        ),
-                      ),
-                    );
-                  },
-                  onEdit: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => EditPropertyScreen(
-                          property: prop,
-                          propertyController: _propertyController,
-                        ),
-                      ),
-                    );
-                  },
-                  onDelete: () => _handleOwnerDelete(prop),
-                  onToggleAvailability: (val) =>
-                      _handleOwnerToggleAvailability(prop, val),
-                ),
-              ),
-            const SizedBox(height: 24),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildStatCard(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required Color color,
-    required bool isDark,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: isDark
-                  ? AppColors.textMutedDark
-                  : AppColors.textSecondaryLight,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActionCard(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color color,
-    VoidCallback? onTap,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.surfaceDark : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark ? AppColors.borderDark : AppColors.borderLight,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withAlpha(25),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 22, color: color),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: isDark ? Colors.white54 : AppColors.textSecondaryLight,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

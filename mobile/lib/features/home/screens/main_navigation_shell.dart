@@ -5,9 +5,8 @@ import '../../auth/controllers/auth_controller.dart';
 import '../../auth/screens/dashboard_screen.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../auth/screens/profile_screen.dart';
-import '../../inquiries/screens/inquiries_screen.dart';
 import '../../properties/controllers/property_controller.dart';
-import '../../properties/screens/landlord_properties_screen.dart';
+import 'agent_dashboard_screen.dart';
 import 'agents_screen.dart';
 import 'community_screen.dart';
 
@@ -60,7 +59,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         // Matches the 4-tab bottom navigation layout:
         // Guest:        Home | Community | Agents | Login
         // Tenant/Buyer: Home | Community | Agents | Profile
-        // Owner/Agent:  Home | Properties | Messages | Profile (scoped to own houses)
+        // Owner/Agent:  Home | Community | Dashboard | Profile
         final List<Widget> pages = isOwnerOrAgent
             ? <Widget>[
                 DashboardScreen(
@@ -68,11 +67,14 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                   propertyController: _propertyController,
                   onNavigateTab: _onTabSelected,
                 ),
-                LandlordPropertiesScreen(
-                  propertyController: _propertyController,
+                CommunityScreen(
                   authController: widget.authController,
+                  propertyController: _propertyController,
                 ),
-                InquiriesScreen(authController: widget.authController),
+                AgentDashboardScreen(
+                  authController: widget.authController,
+                  propertyController: _propertyController,
+                ),
                 ProfileScreen(
                   authController: widget.authController,
                   propertyController: _propertyController,
@@ -139,16 +141,16 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                           ),
                           _buildNavItem(
                             index: 1,
-                            icon: Icons.home_work_outlined,
-                            activeIcon: Icons.home_work_rounded,
-                            label: l10n.navProperties,
+                            icon: Icons.groups_outlined,
+                            activeIcon: Icons.groups_rounded,
+                            label: 'Community',
                             isDark: isDark,
                           ),
                           _buildNavItem(
                             index: 2,
-                            icon: Icons.chat_bubble_outline_rounded,
-                            activeIcon: Icons.chat_bubble_rounded,
-                            label: l10n.navMessages,
+                            icon: Icons.grid_view_outlined,
+                            activeIcon: Icons.grid_view_rounded,
+                            label: 'Dashboard',
                             isDark: isDark,
                           ),
                           _buildNavItem(

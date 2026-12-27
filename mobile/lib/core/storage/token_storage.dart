@@ -15,6 +15,7 @@ class TokenStorage {
   static const String _keySavedEmail = 'saved_email';
   static const String _keySavedPhone = 'saved_phone';
   static const String _keyPreferredLanguage = 'preferred_language';
+  static const String _keyThemeMode = 'theme_mode';
 
   static TokenStorage? _instance;
   static SharedPreferences? _prefs;
@@ -193,6 +194,19 @@ class TokenStorage {
     final prefs = _prefs ?? await SharedPreferences.getInstance();
     final language = prefs.getString(_keyPreferredLanguage);
     return language == 'am' ? 'am' : 'en';
+  }
+
+  Future<bool> setThemeMode(String mode) async {
+    final normalized = (mode == 'dark' || mode == 'system') ? mode : 'light';
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    return prefs.setString(_keyThemeMode, normalized);
+  }
+
+  Future<String> getThemeMode() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final mode = prefs.getString(_keyThemeMode);
+    if (mode == 'dark' || mode == 'system' || mode == 'light') return mode!;
+    return 'light';
   }
 
   // ── Clear session on logout or token revocation ───────────────────────────

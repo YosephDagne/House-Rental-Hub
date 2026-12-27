@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CheckCheck, RefreshCw, Trash2 } from 'lucide-react';
+import { Bell, CheckCheck, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { adminService } from '@/services/admin.service';
 import { getErrorMessage } from '@/lib/api';
 import { formatDateTime } from '@/lib/format';
@@ -15,6 +15,37 @@ export default function NotificationsPage() {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [targetUserId, setTargetUserId] = useState('');
+  const [broadcast, setBroadcast] = useState(true);
+  const [sending, setSending] = useState(false);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !body.trim()) {
+      showToast('Title and message are required.', 'error');
+      return;
+    }
+    setSending(true);
+    try {
+      const res = await adminService.sendAdminNotification({
+        title: title.trim(),
+        body: body.trim(),
+        broadcast,
+        ...(!broadcast && targetUserId.trim() ? { userId: targetUserId.trim() } : {}),
+      });
+      showToast(`Notification delivered to ${res.deliveredCount} user(s).`);
+      setTitle('');
+      setBody('');
+      setTargetUserId('');
+      await load();
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    } finally {
+      setSending(false);
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -95,6 +126,66 @@ export default function NotificationsPage() {
           </button>
         </div>
       </div>
+
+      {/* Compose / Broadcast Form */}
+      <form
+        onSubmit={handleSend}
+        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+            <Send className="h-4 w-4 text-[#1a5638] dark:text-emerald-400" />
+            Send System Notification
+          </h2>
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-zinc-300">
+            <input
+              type="checkbox"
+              checked={broadcast}
+              onChange={(e) => setBroadcast(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Broadcast to all active users
+          </label>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Notification title"
+            required
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          />
+          {!broadcast && (
+            <input
+              type="text"
+              value={targetUserId}
+              onChange={(e) => setTargetUserId(e.target.value)}
+              placeholder="Target User ID"
+              required
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+            />
+          )}
+        </div>
+        <textarea
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Write your message..."
+          rows={2}
+          required
+          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+        />
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={sending}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c] disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" />
+            {sending ? 'Sending...' : broadcast ? 'Broadcast' : 'Send to User'}
+          </button>
+        </div>
+      </form>
 
       {loading ? (
         <LoadingState label="Loading notifications..." />

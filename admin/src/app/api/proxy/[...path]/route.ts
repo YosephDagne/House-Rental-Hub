@@ -5,6 +5,7 @@ import {
   getAuthCookies,
   refreshBackendTokens,
   setAuthCookies,
+  verifySameOrigin,
 } from '@/lib/server-auth';
 
 async function proxyRequest(
@@ -25,6 +26,13 @@ async function proxyRequest(
 
   const method = request.method.toUpperCase();
   const hasBody = method !== 'GET' && method !== 'HEAD';
+
+  if (hasBody && !verifySameOrigin(request)) {
+    return NextResponse.json(
+      { success: false, message: 'Cross-site request blocked (CSRF protection).' },
+      { status: 403 },
+    );
+  }
   const rawBody = hasBody ? await request.arrayBuffer() : undefined;
   const contentType = request.headers.get('content-type') || undefined;
   const accept = request.headers.get('accept') || 'application/json';
@@ -64,14 +72,17 @@ async function proxyRequest(
   }
 
   const resContentType = backendRes.headers.get('content-type') || 'application/json';
-  const resBody = await backendRes.arrayBuffer();
-  const response = new NextResponse(resBody, {
-    status: backendRes.status,
-    headers: {
-      'Content-Type': resContentType,
-      'Cache-Control': backendRes.headers.get('cache-control') || 'no-store',
-    },
-  });
+  const cacheControl = backendRes.headers.get('cache-control') || 'no-store';
+  const response =
+    backendRes.status === 204
+      ? new NextResponse(null, { status: 204, headers: { 'Cache-Control': cacheControl } })
+      : new NextResponse(await backendRes.arrayBuffer(), {
+          status: backendRes.status,
+          headers: {
+            'Content-Type': resContentType,
+            'Cache-Control': cacheControl,
+          },
+        });
 
   if (backendRes.status === 401) {
     clearAuthCookies(response);

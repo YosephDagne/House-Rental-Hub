@@ -85,6 +85,7 @@ enum PropertyStatus {
   active,
   draft,
   pendingReview,
+  rejected,
   inactive,
   rented,
   sold,
@@ -98,6 +99,8 @@ enum PropertyStatus {
         return 'Draft';
       case PropertyStatus.pendingReview:
         return 'Pending Review';
+      case PropertyStatus.rejected:
+        return 'Rejected';
       case PropertyStatus.inactive:
         return 'Inactive';
       case PropertyStatus.rented:
@@ -113,6 +116,8 @@ enum PropertyStatus {
     switch (this) {
       case PropertyStatus.pendingReview:
         return 'PENDING_REVIEW';
+      case PropertyStatus.rejected:
+        return 'REJECTED';
       case PropertyStatus.draft:
         return 'DRAFT';
       case PropertyStatus.inactive:
@@ -136,8 +141,9 @@ enum PropertyStatus {
         return PropertyStatus.pendingReview;
       case 'INACTIVE':
       case 'SUSPENDED':
-      case 'REJECTED':
         return PropertyStatus.inactive;
+      case 'REJECTED':
+        return PropertyStatus.rejected;
       case 'RENTED':
         return PropertyStatus.rented;
       case 'SOLD':
@@ -350,6 +356,7 @@ class Property {
   final List<PropertyImage> images;
   final String videoUrl;
   final bool isAvailable;
+  final bool isFeatured;
   final PropertyStatus status;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -389,6 +396,7 @@ class Property {
     this.images = const [],
     this.videoUrl = '',
     this.isAvailable = true,
+    this.isFeatured = false,
     this.status = PropertyStatus.active,
     this.createdAt,
     this.updatedAt,
@@ -509,6 +517,7 @@ class Property {
       images: imageList,
       videoUrl: json['videoUrl'] as String? ?? '',
       isAvailable: json['isAvailable'] as bool? ?? true,
+      isFeatured: json['isFeatured'] as bool? ?? false,
       status: PropertyStatus.fromString(json['status'] as String?),
       createdAt: json['createdAt'] != null
           ? DateTime.tryParse(json['createdAt'] as String)

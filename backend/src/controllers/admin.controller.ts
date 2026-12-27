@@ -3,6 +3,7 @@ import { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { adminService } from '../services/admin.service';
 import { agentApplicationService } from '../services/agent-application.service';
 import { adminAuditLogService } from '../services/admin-audit-log.service';
+import { AppSettingsModel, getAboutSettings } from '../models/app-settings.model';
 
 function getRequestId(req: AuthenticatedRequest): string | undefined {
   return (req as { requestId?: string }).requestId || (req.headers['x-request-id'] as string | undefined);
@@ -58,6 +59,7 @@ export class AdminController {
         limit: parseInt(req.query.limit as string) || 20,
         status: req.query.status as string,
         city: req.query.city as string,
+        search: req.query.search as string,
       });
       res.json({ success: true, data: result });
     } catch (err) { next(err); }
@@ -78,7 +80,7 @@ export class AdminController {
         action: `PROPERTY_${action.toUpperCase()}D`,
         targetEntity: 'Property',
         targetId: propertyId,
-        updatedValue: { status: result?.status, verificationStatus: result?.verificationStatus },
+        updatedValue: { status: result?.status },
         reason: note,
         requestId: getRequestId(req),
       });
@@ -267,6 +269,243 @@ export class AdminController {
         adminId: req.query.adminId as string | undefined,
       });
       res.json({ success: true, data: result });
+    } catch (err) { next(err); }
+  }
+
+  async updateProperty(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const { propertyId } = req.params;
+      const property = await adminService.updateProperty(propertyId, req.body);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'PROPERTY_UPDATED',
+        targetEntity: 'Property',
+        targetId: propertyId,
+        updatedValue: {
+          title: property?.title,
+          status: property?.status,
+          priceAmount: property?.price?.amount,
+        },
+        requestId: getRequestId(req),
+      });
+      res.json({ success: true, data: { property }, message: 'Property updated.' });
+    } catch (err) { next(err); }
+  }
+
+  // Locations CRUD
+  async getLocations(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const locations = await adminService.getAllLocations({
+        type: req.query.type as string | undefined,
+        region: req.query.region as string | undefined,
+        city: req.query.city as string | undefined,
+      });
+      res.json({ success: true, data: { locations } });
+    } catch (err) { next(err); }
+  }
+
+  async createLocation(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const location = (await adminService.createLocation(req.body)) as Record<string, any>;
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'LOCATION_CREATED',
+        targetEntity: 'Location',
+        targetId: String(location.id || ''),
+        updatedValue: { type: location.type, name: location.name },
+        requestId: getRequestId(req),
+      });
+      res.status(201).json({ success: true, data: { location }, message: 'Location created.' });
+    } catch (err) { next(err); }
+  }
+
+  async updateLocation(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const location = await adminService.updateLocation(req.params.locationId, req.body);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'LOCATION_UPDATED',
+        targetEntity: 'Location',
+        targetId: req.params.locationId,
+        updatedValue: { name: location.name, isActive: location.isActive },
+        requestId: getRequestId(req),
+      });
+      res.json({ success: true, data: { location }, message: 'Location updated.' });
+    } catch (err) { next(err); }
+  }
+
+  async deleteLocation(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const deleted = await adminService.deleteLocation(req.params.locationId);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'LOCATION_DELETED',
+        targetEntity: 'Location',
+        targetId: req.params.locationId,
+        previousValue: { name: deleted.name },
+        requestId: getRequestId(req),
+      });
+      res.json({ success: true, data: deleted, message: 'Location deleted.' });
+    } catch (err) { next(err); }
+  }
+
+  // Amenities CRUD
+  async getAmenities(_req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const amenities = await adminService.getAllAmenities();
+      res.json({ success: true, data: { amenities } });
+    } catch (err) { next(err); }
+  }
+
+  async createAmenity(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const amenity = (await adminService.createAmenity(req.body)) as Record<string, any>;
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'AMENITY_CREATED',
+        targetEntity: 'Amenity',
+        targetId: String(amenity.id || ''),
+        updatedValue: { name: amenity.name, category: amenity.category },
+        requestId: getRequestId(req),
+      });
+      res.status(201).json({ success: true, data: { amenity }, message: 'Amenity created.' });
+    } catch (err) { next(err); }
+  }
+
+  async updateAmenity(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const amenity = await adminService.updateAmenity(req.params.amenityId, req.body);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'AMENITY_UPDATED',
+        targetEntity: 'Amenity',
+        targetId: req.params.amenityId,
+        updatedValue: { name: amenity.name, category: amenity.category, isActive: amenity.isActive },
+        requestId: getRequestId(req),
+      });
+      res.json({ success: true, data: { amenity }, message: 'Amenity updated.' });
+    } catch (err) { next(err); }
+  }
+
+  async deleteAmenity(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const deleted = await adminService.deleteAmenity(req.params.amenityId);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'AMENITY_DELETED',
+        targetEntity: 'Amenity',
+        targetId: req.params.amenityId,
+        previousValue: { name: deleted.name },
+        requestId: getRequestId(req),
+      });
+      res.json({ success: true, data: deleted, message: 'Amenity deleted.' });
+    } catch (err) { next(err); }
+  }
+
+  // Notifications Send / Broadcast
+  async sendNotification(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const result = await adminService.sendAdminNotification(req.body);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: req.body?.broadcast ? 'NOTIFICATION_BROADCAST' : 'NOTIFICATION_SENT',
+        targetEntity: 'Notification',
+        targetId: req.body?.userId ? String(req.body.userId) : 'ALL_ACTIVE_USERS',
+        updatedValue: { title: req.body?.title, deliveredCount: result.deliveredCount },
+        requestId: getRequestId(req),
+      });
+      res.status(201).json({
+        success: true,
+        data: result,
+        message: `Notification delivered to ${result.deliveredCount} user(s).`,
+      });
+    } catch (err) { next(err); }
+  }
+
+  // About Us / App Support Settings
+  async getAboutSettings(_req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const about = await getAboutSettings();
+      res.json({ success: true, data: { about } });
+    } catch (err) { next(err); }
+  }
+
+  async updateAboutSettings(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const patch = {
+        appName: String(req.body?.appName ?? 'BETORA').trim() || 'BETORA',
+        supportPhone: String(req.body?.supportPhone ?? '').trim(),
+        supportEmail: String(req.body?.supportEmail ?? '').trim(),
+        websiteUrl: String(req.body?.websiteUrl ?? '').trim(),
+        privacyPolicy: String(req.body?.privacyPolicy ?? '').trim(),
+        termsOfService: String(req.body?.termsOfService ?? '').trim(),
+        updatedBy: req.user!.id,
+      };
+      const updated = await AppSettingsModel.findOneAndUpdate(
+        { key: 'about' },
+        { $set: patch },
+        { upsert: true, returnDocument: 'after' },
+      ).lean();
+
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'APP_ABOUT_UPDATED',
+        targetEntity: 'AppSettings',
+        targetId: 'about',
+        updatedValue: {
+          appName: patch.appName,
+          hasPhone: Boolean(patch.supportPhone),
+          hasEmail: Boolean(patch.supportEmail),
+          hasWebsite: Boolean(patch.websiteUrl),
+        },
+        requestId: getRequestId(req),
+      });
+
+      res.json({
+        success: true,
+        data: {
+          about: {
+            appName: updated?.appName || 'BETORA',
+            supportPhone: updated?.supportPhone || '',
+            supportEmail: updated?.supportEmail || '',
+            websiteUrl: updated?.websiteUrl || '',
+            privacyPolicy: updated?.privacyPolicy || '',
+            termsOfService: updated?.termsOfService || '',
+            updatedAt: updated?.updatedAt || null,
+          },
+        },
+        message: 'About Us settings updated.',
+      });
+    } catch (err) { next(err); }
+  }
+
+  // Admin Inquiries Management
+  async getInquiries(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const result = await adminService.getInquiries({
+        page: parseInt(req.query.page as string) || 1,
+        limit: parseInt(req.query.limit as string) || 20,
+        status: req.query.status as string | undefined,
+        search: req.query.search as string | undefined,
+      });
+      res.json({ success: true, data: result });
+    } catch (err) { next(err); }
+  }
+
+  async updateInquiryStatus(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const { inquiryId } = req.params;
+      const status = String(req.body?.status || '').trim();
+      const inquiry = await adminService.updateInquiryStatus(inquiryId, status);
+      await adminAuditLogService.record({
+        adminId: req.user!.id,
+        action: 'INQUIRY_STATUS_UPDATED',
+        targetEntity: 'Inquiry',
+        targetId: inquiryId,
+        updatedValue: { status: inquiry.status },
+        requestId: getRequestId(req),
+      });
+      res.json({ success: true, data: { inquiry }, message: 'Inquiry status updated.' });
     } catch (err) { next(err); }
   }
 }

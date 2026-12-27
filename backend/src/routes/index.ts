@@ -10,6 +10,7 @@ import adminRoutes from './admin.routes';
 import rentalRequestRoutes from './rental-request.routes';
 import agentApplicationRoutes from './agent-application.routes';
 import agentRoutes from './agent.routes';
+import { getAboutSettings } from '../models/app-settings.model';
 
 const router = Router();
 
@@ -36,5 +37,15 @@ router.use('/upload', uploadRoutes);
 router.use('/rental-requests', rentalRequestRoutes);
 router.use('/agent-applications', agentApplicationRoutes);
 router.use('/agents', agentRoutes);
+
+// Public app About Us / support info (editable from Admin Settings)
+router.get('/settings/about', async (_req, res, next) => {
+  try {
+    const about = await getAboutSettings();
+    res.json({ success: true, data: { about } });
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;

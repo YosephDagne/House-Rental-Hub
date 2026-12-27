@@ -79,13 +79,24 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
       'https://betora.et/property/${Uri.encodeComponent(_property.id)}';
 
   Future<void> _shareListing() async {
-    await SharePlus.instance.share(
-      ShareParams(
-        title: _property.title,
-        uri: Uri.parse(_shareUrl),
-        text: '${_property.title} • ${_property.formattedRent}\n$_shareUrl',
-      ),
-    );
+    final shareText = '${_property.title} • ${_property.formattedRent}\n$_shareUrl';
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          subject: _property.title,
+          text: shareText,
+        ),
+      );
+    } catch (e) {
+      await Clipboard.setData(ClipboardData(text: shareText));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Listing link copied to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Future<void> _checkFavorite() async {

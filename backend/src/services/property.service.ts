@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-import { config } from "../config/env";
+﻿import mongoose from "mongoose";
 import {
   PropertyModel,
   PropertyStatus,
@@ -208,12 +207,9 @@ export class PropertyService {
     const priceType =
       data.price?.priceType ??
       (data.listingType?.toUpperCase() === "SALE" ? "TOTAL" : "MONTHLY");
+    // Never allow clients to bypass admin moderation; only DRAFT or PENDING_REVIEW on creation.
     const requestedStatus: PropertyStatus =
-      data.status === "DRAFT"
-        ? "DRAFT"
-        : config.features.autoPublishListings
-          ? "ACTIVE"
-          : "PENDING_REVIEW";
+      data.status === "DRAFT" ? "DRAFT" : "PENDING_REVIEW";
     const furnishing =
       data.furnishingStatus ||
       (data.isFurnished ? "FULLY_FURNISHED" : "UNFURNISHED");
@@ -291,6 +287,23 @@ export class PropertyService {
 
     await (property as any).populate("owner", OWNER_POPULATE);
     await this.syncOwnerListingCount(ownerId);
+
+    if (requestedStatus === "PENDING_REVIEW") {
+      try {
+        const { createNotification } = await import("../models/notification.model");
+        await createNotification({
+          userId: ownerId,
+          type: "SYSTEM",
+          title: "Property Submitted for Review",
+          body: `Your property "${property.title}" has been submitted successfully and is awaiting admin approval.`,
+          referenceId: property._id.toString(),
+          referenceType: "Property",
+        });
+      } catch (err) {
+        console.error("Failed to create submission notification:", err);
+      }
+    }
+
     return sanitizePropertyObject(
       (property as any).toJSON({ virtuals: true }),
       true,
@@ -596,7 +609,7 @@ export class PropertyService {
       const incremented = await PropertyModel.findByIdAndUpdate(
         propertyId,
         { $inc: { viewCount: 1 } },
-        { new: true, projection: { viewCount: 1 } },
+        { returnDocument: 'after', projection: { viewCount: 1 } },
       );
       if (incremented) property.viewCount = incremented.viewCount;
     }
@@ -622,7 +635,7 @@ export class PropertyService {
     const updated = await PropertyModel.findOneAndUpdate(
       { _id: propertyId, status: "ACTIVE", isAvailable: true },
       { $inc: { contactCount: 1 } },
-      { new: true, projection: { contactCount: 1 } },
+      { returnDocument: 'after', projection: { contactCount: 1 } },
     );
     if (!updated) throw new NotFoundError("Available property not found.");
     return { contactCount: updated.contactCount || 0 };
@@ -633,9 +646,11 @@ export class PropertyService {
       throw new BadRequestError("Invalid property ID format.");
     }
     const property = await PropertyModel.findById(propertyId)
-      .select("propertyType listingType location.city")
+      .select("propertyType listingType location.city status")
       .lean();
-    if (!property) throw new NotFoundError("Property not found.");
+    if (!property || property.status !== "ACTIVE") {
+      throw new NotFoundError("Property not found.");
+    }
 
     const options = {
       city: property.location?.city,
@@ -687,7 +702,7 @@ export class PropertyService {
         description: description.trim(),
         status: "PENDING",
       },
-      { upsert: true, new: true, runValidators: true },
+      { upsert: true, returnDocument: 'after', runValidators: true },
     );
     return report.toJSON();
   }
@@ -736,14 +751,6 @@ export class PropertyService {
     };
   }
 
-  /** @deprecated use getOwnerProperties */
-  async getLandlordProperties(
-    landlordId: string,
-    options: PropertyQueryOptions = {},
-  ): Promise<any> {
-    return this.getOwnerProperties(landlordId, options);
-  }
-
   async updateProperty(
     propertyId: string,
     requestUserId: string,
@@ -768,7 +775,7 @@ export class PropertyService {
       );
     }
 
-    // Strict allowlist of mutable fields — prevents Mass Assignment & IDOR
+    // Strict allowlist of mutable fields â€” prevents Mass Assignment & IDOR
     const safePatch: Record<string, any> = {};
 
     if (updates.title !== undefined)
@@ -934,6 +941,29 @@ export class PropertyService {
       }
     }
 
+    // Re-moderate when an owner edits core details of an already-approved (ACTIVE) listing
+    const CORE_FIELDS = [
+      "title",
+      "description",
+      "propertyType",
+      "listingType",
+      "images",
+      "price.amount",
+      "location.region",
+      "location.city",
+      "location.subCity",
+    ];
+    if (
+      !isAdmin &&
+      property.status === "ACTIVE" &&
+      CORE_FIELDS.some((k) => k in safePatch)
+    ) {
+      safePatch.status = "PENDING_REVIEW";
+      safePatch.verifiedBy = null;
+      safePatch.verifiedAt = null;
+      safePatch.verificationNote = "";
+    }
+
     // Process new images if provided
     if (Array.isArray(updates.images)) {
       safePatch.images = await imageService.processImages(updates.images);
@@ -942,7 +972,7 @@ export class PropertyService {
     const updated = await PropertyModel.findByIdAndUpdate(
       propertyId,
       { $set: safePatch },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).populate("owner", OWNER_POPULATE);
 
     if (!updated) throw new AppError("Failed to update property.");
@@ -973,7 +1003,7 @@ export class PropertyService {
       );
     }
 
-    // Soft delete — preserve history
+    // Soft delete â€” preserve history
     await PropertyModel.findByIdAndUpdate(propertyId, {
       status: "SUSPENDED",
       isAvailable: false,
@@ -1017,7 +1047,7 @@ export class PropertyService {
       updates.availabilityReminderSentAt = null;
     }
     const updated = await PropertyModel.findByIdAndUpdate(propertyId, updates, {
-      new: true,
+      returnDocument: 'after',
     }).populate("owner", OWNER_POPULATE);
 
     return sanitizePropertyObject(updated!.toJSON({ virtuals: true }));
@@ -1064,7 +1094,7 @@ export class PropertyService {
           ? { verifiedBy: null, verifiedAt: null, verificationNote: "" }
           : {}),
       },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).populate("owner", OWNER_POPULATE);
 
     if (!updated) throw new NotFoundError("Property not found.");

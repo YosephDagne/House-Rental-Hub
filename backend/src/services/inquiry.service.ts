@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 import { InquiryModel, IInquiry } from '../models/inquiry.model';
 import { PropertyModel } from '../models/property.model';
 import { NotFoundError, BadRequestError, ForbiddenError } from '../utils/errors';
@@ -141,7 +141,7 @@ export class InquiryService {
       update.status = normalized;
     }
 
-    const updated = await InquiryModel.findByIdAndUpdate(inquiryId, update, { new: true })
+    const updated = await InquiryModel.findByIdAndUpdate(inquiryId, update, { returnDocument: 'after' })
       .populate('sender', SENDER_FIELDS)
       .populate('receiver', RECEIVER_FIELDS)
       .populate('property', PROPERTY_FIELDS);
@@ -198,7 +198,7 @@ export class InquiryService {
     const updated = await InquiryModel.findByIdAndUpdate(
       inquiryId,
       update,
-      { new: true }
+      { returnDocument: 'after' }
     )
       .populate('sender', SENDER_FIELDS)
       .populate('receiver', RECEIVER_FIELDS)
