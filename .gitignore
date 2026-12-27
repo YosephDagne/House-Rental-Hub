@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Android Signing & Keystores
+mobile/android/key.properties
+**/*.keystore
+**/*.jks
+
+# Build Outputs
+dist/
+**/dist/
+.next/
+**/.next/
+out/
+**/out/
+build/
+**/build/
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Local Uploads / Temporary Files
+backend/uploads/
+backend/private_uploads/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE / OS
+.vscode/
+.idea/
