@@ -59,7 +59,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.backgroundDark : const Color(0xFFF6F8FA);
+    final bg = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final textPrimary =
         isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
     final textSecondary =
@@ -761,7 +761,7 @@ class _EmptyAgentsState extends StatelessWidget {
           color: isDark ? AppColors.cardDark : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isDark ? AppColors.borderDark : const Color(0xFFE2E8F0),
+            color: isDark ? AppColors.borderDark : AppColors.borderLight,
           ),
         ),
         child: Column(
@@ -848,7 +848,7 @@ class _NoSearchMatchesState extends StatelessWidget {
           color: isDark ? AppColors.cardDark : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isDark ? AppColors.borderDark : const Color(0xFFE2E8F0),
+            color: isDark ? AppColors.borderDark : AppColors.borderLight,
           ),
         ),
         child: Column(

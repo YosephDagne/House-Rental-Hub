@@ -411,7 +411,7 @@ class PropertyCard extends StatelessWidget {
                 placeholder: (context, url) => Container(
                   color: isDark
                       ? const Color(0xFF1E293B)
-                      : const Color(0xFFE2E8F0),
+                      : AppColors.borderLight,
                   child: Center(
                     child: SizedBox(
                       width: 24,

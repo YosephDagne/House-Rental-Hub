@@ -184,11 +184,11 @@ class _BecomeAgentScreenState extends State<BecomeAgentScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
+    final bg = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
     final cardBg = isDark ? const Color(0xFF1A1D1B) : Colors.white;
-    final border = isDark ? const Color(0xFF2B302D) : const Color(0xFFE0E7E3);
+    final border = isDark ? AppColors.borderDark : const Color(0xFFE0E7E3);
     final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
-    final accent = isDark ? const Color(0xFF48C785) : const Color(0xFF1A5638);
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
 
     final status = _existingApplication?['status']?.toString().toUpperCase();
 

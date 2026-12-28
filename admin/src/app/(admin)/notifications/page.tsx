@@ -100,10 +100,10 @@ export default function NotificationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Notifications
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-ink-muted">
             View and manage administrator account notifications.
           </p>
         </div>
@@ -111,7 +111,7 @@ export default function NotificationsPage() {
           <button
             type="button"
             onClick={handleMarkAll}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1a5638] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#14432c]"
+            className="inline-flex items-center gap-2 rounded-xl bg-betora px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
           >
             <CheckCheck className="h-4 w-4" />
             Mark All Read
@@ -119,7 +119,7 @@ export default function NotificationsPage() {
           <button
             type="button"
             onClick={load}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
           >
             <RefreshCw className="h-4 w-4" />
             Refresh
@@ -130,19 +130,19 @@ export default function NotificationsPage() {
       {/* Compose / Broadcast Form */}
       <form
         onSubmit={handleSend}
-        className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]"
+        className="space-y-3 rounded-2xl border border-line-subtle bg-card p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-            <Send className="h-4 w-4 text-[#1a5638] dark:text-emerald-400" />
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+            <Send className="h-4 w-4 text-accent-text" />
             Send System Notification
           </h2>
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-zinc-300">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-secondary">
             <input
               type="checkbox"
               checked={broadcast}
               onChange={(e) => setBroadcast(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-line accent-betora"
             />
             Broadcast to all active users
           </label>
@@ -154,7 +154,7 @@ export default function NotificationsPage() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Notification title"
             required
-            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+            className="rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm "
           />
           {!broadcast && (
             <input
@@ -163,7 +163,7 @@ export default function NotificationsPage() {
               onChange={(e) => setTargetUserId(e.target.value)}
               placeholder="Target User ID"
               required
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+              className="rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm font-mono "
             />
           )}
         </div>
@@ -173,13 +173,13 @@ export default function NotificationsPage() {
           placeholder="Write your message..."
           rows={2}
           required
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="w-full rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm "
         />
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover disabled:opacity-60"
           >
             <Send className="h-4 w-4" />
             {sending ? 'Sending...' : broadcast ? 'Broadcast' : 'Send to User'}
@@ -192,14 +192,14 @@ export default function NotificationsPage() {
       ) : error ? (
         <ErrorState message={error} onRetry={load} />
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="rounded-2xl border border-line-subtle bg-card">
           <EmptyState
             title="No notifications"
             description="System and account notifications will appear here."
           />
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="divide-y divide-line-subtle rounded-2xl border border-line-subtle bg-card">
           {items.map((n) => {
             const id = n.id || n._id || '';
             return (
@@ -211,23 +211,23 @@ export default function NotificationsPage() {
                   <div
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       n.isRead
-                        ? 'bg-slate-100 text-slate-500 dark:bg-zinc-800 dark:text-zinc-400'
-                        : 'bg-[#1a5638]/15 text-[#1a5638] dark:bg-emerald-950 dark:text-emerald-400'
+                        ? 'bg-surface text-ink-muted'
+                        : 'bg-betora-soft text-accent-text'
                     }`}
                   >
                     <Bell className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      <span className="text-sm font-semibold text-ink">
                         {n.title}
                       </span>
                       {!n.isRead && <Badge variant="success">New</Badge>}
                     </div>
-                    <p className="mt-0.5 text-sm text-slate-600 dark:text-zinc-400">
+                    <p className="mt-0.5 text-sm text-ink-secondary">
                       {n.body}
                     </p>
-                    <p className="mt-1 text-xs text-slate-400 dark:text-zinc-500">
+                    <p className="mt-1 text-xs text-ink-muted">
                       {formatDateTime(n.createdAt)}
                     </p>
                   </div>
@@ -237,7 +237,7 @@ export default function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => handleMarkRead(id)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                     >
                       Mark Read
                     </button>
@@ -245,7 +245,7 @@ export default function NotificationsPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(id)}
-                    className="rounded-lg border border-red-300 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+                    className="rounded-lg border border-destructive-border bg-destructive-soft p-1.5 text-destructive-text transition-colors hover:opacity-90"
                     aria-label="Delete notification"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

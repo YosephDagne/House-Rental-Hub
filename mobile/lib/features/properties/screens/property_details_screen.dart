@@ -435,213 +435,521 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     }
   }
 
+  String _formatPostedDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
+  String _formatFurnishing(String raw) {
+    switch (raw.toUpperCase()) {
+      case 'FURNISHED':
+        return 'Furnished';
+      case 'PARTIALLY_FURNISHED':
+        return 'Partially Furnished';
+      case 'UNFURNISHED':
+        return 'Unfurnished';
+      default:
+        return raw.replaceAll('_', ' ');
+    }
+  }
+
+  String _formatPriceHero() {
+    final amount = _property.monthlyRent
+        .toStringAsFixed(0)
+        .replaceAllMapped(
+          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+          (Match m) => '${m[1]},',
+        );
+    if (_property.listingType == ListingType.sale) {
+      return 'ETB $amount';
+    }
+    return 'ETB $amount / ${_property.priceType == 'YEARLY' ? 'yr' : 'mo'}';
+  }
+
+  Widget _buildFloatingCircleButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+    String? tooltip,
+    Color iconColor = Colors.white,
+  }) {
+    return Material(
+      color: Colors.black.withValues(alpha: 0.45),
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: Tooltip(
+          message: tooltip ?? '',
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(String title, bool isDark) {
+    return Row(
+      children: [
+        Container(
+          width: 3.5,
+          height: 20,
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.primaryLight : AppColors.primary,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: isDark ? Colors.white : AppColors.textPrimaryLight,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOverviewTile({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color accentColor,
+    required bool isDark,
+  }) {
+    final tileBg = isDark ? AppColors.cardDark : const Color(0xFFF3F6F4);
+    final borderCol =
+        isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.borderLight;
+    final labelColor =
+        isDark ? const Color(0xFF9CA3AF) : AppColors.textSecondaryLight;
+
+    return Container(
+      constraints: const BoxConstraints(minWidth: 92),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: BoxDecoration(
+        color: tileBg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderCol),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: isDark ? 0.16 : 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 19, color: accentColor),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: accentColor,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: labelColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showContactSheet(BuildContext context) {
+    final phone = _property.landlordPhone;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetBg = isDark ? AppColors.surfaceDark : Colors.white;
+    final textPrimary = isDark ? Colors.white : AppColors.textPrimaryLight;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: sheetBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Contact ${_property.landlordDisplayName}',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
+              ),
+              if (phone.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  phone,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark
+                        ? const Color(0xFF9CA3AF)
+                        : AppColors.textSecondaryLight,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              if (phone.isNotEmpty) ...[
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.phone_rounded,
+                      color: Color(0xFF1A5638)),
+                  title: const Text('Call Owner'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _callLandlord(phone);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.chat_rounded,
+                      color: Color(0xFF25D366)),
+                  title: const Text('WhatsApp'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _whatsappLandlord(phone);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading:
+                      const Icon(Icons.sms_outlined, color: Color(0xFFF59E0B)),
+                  title: const Text('Send SMS'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _smsLandlord(phone);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading:
+                      const Icon(Icons.send_rounded, color: Color(0xFF2AABEE)),
+                  title: const Text('Telegram'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _telegramLandlord(phone);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.copy_rounded),
+                  title: const Text('Copy Phone Number'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _copyToClipboard(phone, 'Phone number');
+                  },
+                ),
+              ],
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.calendar_month_outlined,
+                  color: Color(0xFF48C785),
+                ),
+                title: Text(
+                  _property.listingType == ListingType.sale
+                      ? 'Send Inquiry / Offer'
+                      : 'Schedule Visit / Inquire',
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  AuthRequiredSheet.requireAuth(
+                    context,
+                    authController: widget.authController,
+                    title: 'Sign In for In-App Messaging',
+                    description:
+                        'Log in to send in-app inquiries or schedule a property visit.',
+                    icon: Icons.chat_bubble_outline_rounded,
+                    onAuthenticated: () async {
+                      final authedUser = widget.authController.currentUser;
+                      if (authedUser == null || !mounted) return;
+                      InquiryBottomSheet.show(
+                        context,
+                        property: _property,
+                        currentUser: authedUser,
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageBg = isDark ? AppColors.backgroundDark : Colors.white;
+    final textPrimary = isDark ? Colors.white : AppColors.textPrimaryLight;
+    final textSecondary =
+        isDark ? const Color(0xFF9CA3AF) : AppColors.textSecondaryLight;
+    final greenAccent =
+        isDark ? const Color(0xFF3FA36C) : AppColors.primary;
+    final greenBadgeBg =
+        isDark ? AppColors.primarySoftDark : const Color(0xFFEAF4EE);
+    final greenBadgeText =
+        isDark ? AppColors.primaryLight : AppColors.primary;
+    final cardBg = isDark ? AppColors.cardDark : const Color(0xFFF8FAFC);
+    final borderCol =
+        isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.borderLight;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_property.title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.ios_share_rounded),
-            tooltip: 'Share listing',
-            onPressed: _shareListing,
-          ),
-          if (_isOwner) ...[
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit property',
-              onPressed: () async {
-                final updated = await Navigator.of(context).push<Property>(
-                  MaterialPageRoute(
-                    builder: (_) => EditPropertyScreen(
-                      property: _property,
-                      propertyController: widget.propertyController,
+      backgroundColor: pageBg,
+      bottomNavigationBar: _buildBottomActionBar(context),
+      body: CustomScrollView(
+        slivers: [
+          // Collapsing Hero Image + Floating Circular Action Buttons
+          SliverAppBar(
+            expandedHeight: 300,
+            pinned: true,
+            elevation: 0,
+            backgroundColor: pageBg,
+            surfaceTintColor: Colors.transparent,
+            automaticallyImplyLeading: false,
+            leadingWidth: 64,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 14),
+              child: Center(
+                child: _buildFloatingCircleButton(
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: 'Back',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ),
+            actions: [
+              if (!_isOwner)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Center(
+                    child: _buildFloatingCircleButton(
+                      icon: _isFavorited
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      iconColor: _isFavorited ? Colors.redAccent : Colors.white,
+                      tooltip:
+                          _isFavorited ? 'Remove from Saved' : 'Save Property',
+                      onPressed: _toggleFavorite,
                     ),
                   ),
-                );
-                if (updated != null && mounted) {
-                  setState(() {
-                    _property = updated;
-                  });
-                }
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
-              tooltip: 'Delete property',
-              color: AppColors.error,
-              onPressed: _confirmDelete,
-            ),
-          ] else ...[
-            IconButton(
-              icon: const Icon(Icons.flag_outlined),
-              tooltip: 'Report Listing',
-              onPressed: _handleReportTap,
-            ),
-            IconButton(
-              icon: Icon(
-                _isFavorited
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
-                color: _isFavorited ? Colors.red : null,
+                ),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Center(
+                  child: _buildFloatingCircleButton(
+                    icon: Icons.reply_rounded,
+                    tooltip: 'Share listing',
+                    onPressed: _shareListing,
+                  ),
+                ),
               ),
-              tooltip: _isFavorited ? 'Remove from Saved' : 'Save Property',
-              onPressed: _toggleFavorite,
+              Padding(
+                padding: const EdgeInsets.only(right: 14),
+                child: Center(
+                  child: _buildFloatingCircleButton(
+                    icon: Icons.more_vert_rounded,
+                    tooltip: 'More actions',
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor:
+                            isDark ? AppColors.surfaceDark : Colors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(20)),
+                        ),
+                        builder: (ctx) => SafeArea(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (_isOwner) ...[
+                                ListTile(
+                                  leading: const Icon(Icons.edit_outlined),
+                                  title: const Text('Edit property'),
+                                  onTap: () async {
+                                    Navigator.pop(ctx);
+                                    final updated = await Navigator.of(context)
+                                        .push<Property>(
+                                      MaterialPageRoute(
+                                        builder: (_) => EditPropertyScreen(
+                                          property: _property,
+                                          propertyController:
+                                              widget.propertyController,
+                                        ),
+                                      ),
+                                    );
+                                    if (updated != null && mounted) {
+                                      setState(() => _property = updated);
+                                    }
+                                  },
+                                ),
+                                ListTile(
+                                  leading: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: AppColors.error,
+                                  ),
+                                  title: const Text(
+                                    'Delete property',
+                                    style: TextStyle(color: AppColors.error),
+                                  ),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    _confirmDelete();
+                                  },
+                                ),
+                              ] else
+                                ListTile(
+                                  leading: const Icon(Icons.flag_outlined),
+                                  title: const Text('Report Listing'),
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    _handleReportTap();
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: PropertyImageGallery(
+                images: _property.images,
+                height: 360,
+              ),
             ),
-          ],
-        ],
-      ),
-      bottomNavigationBar: _buildBottomActionBar(context),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image Gallery
-            PropertyImageGallery(images: _property.images, height: 280),
+          ),
 
-            Padding(
-              padding: const EdgeInsets.all(20),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Badges Row
+                  // Title
+                  Text(
+                    _property.title,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                      color: textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Price + Sale/Rent Badge
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _property.listingType == ListingType.sale
-                              ? const Color(0xFF7C3AED)
-                              : AppColors.primary,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                      Expanded(
                         child: Text(
-                          _property.listingType.displayName,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                          _formatPriceHero(),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: greenAccent,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
+                          horizontal: 14,
+                          vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primarySoft,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.primary.withAlpha(50),
-                          ),
+                          color: greenBadgeBg,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          _property.propertyType.displayName,
-                          style: const TextStyle(
-                            color: AppColors.primaryDark,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                          _property.listingType == ListingType.sale
+                              ? 'Sale'
+                              : 'Rent',
+                          style: TextStyle(
+                            color: greenBadgeText,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _property.isAvailable
-                              ? AppColors.primary.withAlpha(30)
-                              : Colors.grey.withAlpha(40),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: _property.isAvailable
-                                    ? AppColors.primary
-                                    : Colors.grey,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              _property.isAvailable
-                                  ? 'Available Now'
-                                  : 'Not Available',
-                              style: TextStyle(
-                                color: _property.isAvailable
-                                    ? (isDark
-                                          ? AppColors.primaryLight
-                                          : AppColors.primary)
-                                    : (isDark
-                                          ? Colors.white60
-                                          : Colors.black54),
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
 
-                  // Rent Price
-                  Text(
-                    _property.formattedRent,
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      color: isDark
-                          ? AppColors.primaryLight
-                          : AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Title
-                  Text(
-                    _property.title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  // Location
+                  // Location Row
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.location_on_rounded,
-                        size: 18,
-                        color: AppColors.secondary,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          Icons.location_on_outlined,
+                          size: 18,
+                          color: greenBadgeText,
+                        ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _property.location.formattedLocation,
                           style: TextStyle(
                             fontSize: 14,
-                            color: isDark
-                                ? AppColors.textSecondaryDark
-                                : AppColors.textSecondaryLight,
+                            height: 1.4,
+                            color: textSecondary,
                           ),
                         ),
                       ),
@@ -650,34 +958,224 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   if (_property.location.landmark.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Padding(
-                      padding: const EdgeInsets.only(left: 24),
+                      padding: const EdgeInsets.only(left: 26),
                       child: Text(
                         'Near ${_property.location.landmark}',
                         style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? AppColors.textMutedDark
-                              : AppColors.textSecondaryLight,
+                          fontSize: 12.5,
+                          color: textSecondary,
                         ),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
 
+                  // Views, Contacts & Posted Date Meta Row
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.visibility_outlined,
+                            size: 15,
+                            color: textSecondary,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${_property.viewCount} views',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_property.contactCount > 0)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.phone_in_talk_outlined,
+                              size: 14,
+                              color: textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '${_property.contactCount} contacts',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      if (_property.createdAt != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 14,
+                              color: textSecondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Posted: ${_formatPostedDate(_property.createdAt!)}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+
+                  // Overview Section
+                  _buildSectionHeader('Overview', isDark),
+                  const SizedBox(height: 14),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildOverviewTile(
+                          icon: Icons.bed_outlined,
+                          value: '${_property.bedrooms}',
+                          label: 'Beds',
+                          accentColor: const Color(0xFF3B82F6),
+                          isDark: isDark,
+                        ),
+                        const SizedBox(width: 10),
+                        _buildOverviewTile(
+                          icon: Icons.bathtub_outlined,
+                          value: '${_property.bathrooms}',
+                          label: 'Baths',
+                          accentColor: const Color(0xFF2DD4BF),
+                          isDark: isDark,
+                        ),
+                        const SizedBox(width: 10),
+                        _buildOverviewTile(
+                          icon: Icons.square_foot_rounded,
+                          value: _property.area.toStringAsFixed(0),
+                          label: 'Square Meter',
+                          accentColor: const Color(0xFF4ADE80),
+                          isDark: isDark,
+                        ),
+                        const SizedBox(width: 10),
+                        _buildOverviewTile(
+                          icon: Icons.directions_car_outlined,
+                          value: _property.parkingAvailable ? 'Yes' : 'No',
+                          label: 'Parking',
+                          accentColor: const Color(0xFFF59E0B),
+                          isDark: isDark,
+                        ),
+                        if (_property.floorNumber != null) ...[
+                          const SizedBox(width: 10),
+                          _buildOverviewTile(
+                            icon: Icons.layers_outlined,
+                            value: '${_property.floorNumber}',
+                            label: 'Floor',
+                            accentColor: const Color(0xFFA78BFA),
+                            isDark: isDark,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+
+                  // Description Section
+                  _buildSectionHeader('Description', isDark),
+                  const SizedBox(height: 12),
+                  Text(
+                    _property.description,
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.6,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.85)
+                          : const Color(0xFF334155),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+
+                  // Features / Amenities Section
+                  if (_property.amenities.isNotEmpty) ...[
+                    _buildSectionHeader('Features', isDark),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: _property.amenities.map((amenity) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cardBg,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: borderCol),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 16,
+                                color: greenBadgeText,
+                              ),
+                              const SizedBox(width: 7),
+                              Text(
+                                amenity,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: greenBadgeText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 26),
+                  ],
+
+                  // Furnishing / Availability Section
+                  _buildSectionHeader('Furnishing & Availability', isDark),
+                  const SizedBox(height: 10),
+                  Text(
+                    '${_formatFurnishing(_property.furnishingStatus)}  •  ${_property.isAvailable ? 'Available' : 'Not Available'}',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.82)
+                          : const Color(0xFF334155),
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+
+                  // Posted By Card
+                  _buildSectionHeader('Posted By', isDark),
+                  const SizedBox(height: 14),
+                  _buildLandlordCard(context),
+                  const SizedBox(height: 26),
+
+                  // Location Map Section
                   if (_property.location.latitude != null &&
                       _property.location.longitude != null) ...[
-                    const Text(
-                      'Map location',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
+                    _buildSectionHeader('Location', isDark),
+                    const SizedBox(height: 14),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       child: SizedBox(
-                        height: 190,
+                        height: 210,
                         child: FlutterMap(
                           options: MapOptions(
                             initialCenter: LatLng(
@@ -696,6 +1194,23 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'et.betora.app',
                             ),
+                            CircleLayer(
+                              circles: [
+                                CircleMarker(
+                                  point: LatLng(
+                                    _property.location.latitude!,
+                                    _property.location.longitude!,
+                                  ),
+                                  radius: 160,
+                                  useRadiusInMeter: true,
+                                  color: AppColors.primary
+                                      .withValues(alpha: 0.2),
+                                  borderColor: AppColors.primaryLight
+                                      .withValues(alpha: 0.75),
+                                  borderStrokeWidth: 2,
+                                ),
+                              ],
+                            ),
                             MarkerLayer(
                               markers: [
                                 Marker(
@@ -703,12 +1218,12 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                                     _property.location.latitude!,
                                     _property.location.longitude!,
                                   ),
-                                  width: 40,
-                                  height: 44,
-                                  child: const Icon(
-                                    Icons.location_pin,
-                                    color: AppColors.error,
-                                    size: 40,
+                                  width: 36,
+                                  height: 36,
+                                  child: Icon(
+                                    Icons.location_on_rounded,
+                                    color: greenBadgeText,
+                                    size: 32,
                                   ),
                                 ),
                               ],
@@ -724,162 +1239,13 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 26),
                   ],
 
-                  // Key Specifications Card
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.surfaceDark
-                          : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildSpecTile(
-                          context,
-                          icon: Icons.king_bed_outlined,
-                          title: 'Bedrooms',
-                          value: '${_property.bedrooms}',
-                        ),
-                        Container(
-                          width: 1,
-                          height: 36,
-                          color: isDark
-                              ? AppColors.borderDark
-                              : AppColors.borderLight,
-                        ),
-                        _buildSpecTile(
-                          context,
-                          icon: Icons.bathtub_outlined,
-                          title: 'Bathrooms',
-                          value: '${_property.bathrooms}',
-                        ),
-                        Container(
-                          width: 1,
-                          height: 36,
-                          color: isDark
-                              ? AppColors.borderDark
-                              : AppColors.borderLight,
-                        ),
-                        _buildSpecTile(
-                          context,
-                          icon: Icons.square_foot_rounded,
-                          title: 'Total Area',
-                          value: '${_property.area.toStringAsFixed(0)} m²',
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.visibility_outlined,
-                        size: 16,
-                        color: AppColors.textSecondaryLight,
-                      ),
-                      const SizedBox(width: 5),
-                      Text('${_property.viewCount} views'),
-                      const SizedBox(width: 16),
-                      const Icon(
-                        Icons.phone_in_talk_outlined,
-                        size: 16,
-                        color: AppColors.textSecondaryLight,
-                      ),
-                      const SizedBox(width: 5),
-                      Text('${_property.contactCount} contacts'),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Description
-                  const Text(
-                    'Description',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _property.description,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.6,
-                      color: isDark ? Colors.white70 : const Color(0xFF334155),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Amenities
-                  if (_property.amenities.isNotEmpty) ...[
-                    const Text(
-                      'Amenities & Features',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _property.amenities.map((amenity) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.surfaceDark
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppColors.borderDark
-                                  : AppColors.borderLight,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                size: 16,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                amenity,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
-
+                  // Similar Listings (preserved)
                   if (_isLoadingSimilar || _similarProperties.isNotEmpty) ...[
-                    Text(
-                      'Similar listings',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
+                    _buildSectionHeader('Similar Listings', isDark),
+                    const SizedBox(height: 14),
                     if (_isLoadingSimilar)
                       const Center(child: CircularProgressIndicator())
                     else
@@ -888,7 +1254,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: _similarProperties.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          separatorBuilder: (_, _) => const SizedBox(width: 10),
                           itemBuilder: (context, index) {
                             final similar = _similarProperties[index];
                             return SizedBox(
@@ -910,86 +1276,65 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                           },
                         ),
                       ),
-                    const SizedBox(height: 24),
                   ],
-
-                  // Landlord Information Card
-                  const Text(
-                    'Landlord Information',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildLandlordCard(context),
-                  const SizedBox(height: 30),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSpecTile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        Icon(icon, size: 22, color: AppColors.primary),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-        ),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 11,
-            color: isDark
-                ? AppColors.textMutedDark
-                : AppColors.textSecondaryLight,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildLandlordCard(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final landlordName = _property.landlordDisplayName;
-    final phone = _property.landlordPhone;
     final landlord = _property.landlord;
     final isBroker = landlord?.role.toUpperCase() == 'AGENT';
-    final isIdentityVerified = landlord?.isIdentityVerified == true;
-    final isPhoneVerified = landlord?.isVerified == true;
+    final isVerified =
+        landlord?.isIdentityVerified == true || landlord?.isVerified == true;
+    final cardBg = isDark ? AppColors.cardDark : const Color(0xFFF8FAFC);
+    final borderCol =
+        isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.borderLight;
+    final badgeBg = isDark ? AppColors.primarySoftDark : const Color(0xFFEAF4EE);
+    final badgeText =
+        isDark ? AppColors.primaryLight : AppColors.primary;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : Colors.white,
+    return Material(
+      color: cardBg,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+        onTap: () => _showContactSheet(context),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderCol),
+          ),
+          child: Row(
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: AppColors.primary,
-                child: Text(
-                  landlordName.isNotEmpty ? landlordName[0].toUpperCase() : 'L',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.primary.withValues(alpha: 0.18),
+                  border: Border.all(
+                    color: badgeText.withValues(alpha: 0.65),
+                    width: 1.5,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    landlordName.isNotEmpty
+                        ? landlordName[0].toUpperCase()
+                        : 'O',
+                    style: TextStyle(
+                      color: isDark ? Colors.white : AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 20,
+                    ),
                   ),
                 ),
               ),
@@ -998,140 +1343,100 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      landlordName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
                     Row(
                       children: [
-                        Text(
-                          isBroker ? 'Broker' : 'Property owner',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? Colors.white70
-                                : AppColors.textSecondaryLight,
+                        Flexible(
+                          child: Text(
+                            landlordName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              color: isDark
+                                  ? Colors.white
+                                  : AppColors.textPrimaryLight,
+                            ),
                           ),
                         ),
-                        if (isIdentityVerified || isPhoneVerified) ...[
-                          const SizedBox(width: 7),
+                        if (isVerified) ...[
+                          const SizedBox(width: 6),
                           Icon(
                             Icons.verified_rounded,
-                            size: 15,
-                            color: isDark
-                                ? AppColors.primaryLight
-                                : AppColors.primary,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            isIdentityVerified
-                                ? 'Identity verified'
-                                : 'Phone verified',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: isDark
-                                  ? AppColors.primaryLight
-                                  : AppColors.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            size: 16,
+                            color: badgeText,
                           ),
                         ],
                       ],
                     ),
-                    if (phone.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        phone,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? AppColors.textMutedDark
-                              : AppColors.textSecondaryLight,
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            isBroker ? 'Agent' : 'Owner',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: badgeText,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        if (isVerified)
+                          Text(
+                            landlord?.isIdentityVerified == true
+                                ? 'Identity verified'
+                                : 'Phone verified',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: badgeText,
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: isDark
+                    ? const Color(0xFF9CA3AF)
+                    : AppColors.textSecondaryLight,
+              ),
             ],
           ),
-          if (phone.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 4,
-              children: [
-                IconButton.filledTonal(
-                  icon: const Icon(
-                    Icons.phone_rounded,
-                    size: 20,
-                    color: AppColors.navy,
-                  ),
-                  tooltip: 'Call owner',
-                  onPressed: () => _callLandlord(phone),
-                ),
-                IconButton.filledTonal(
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primarySoft,
-                  ),
-                  icon: const Icon(
-                    Icons.chat_rounded,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  tooltip: 'WhatsApp owner',
-                  onPressed: () => _whatsappLandlord(phone),
-                ),
-                IconButton.filledTonal(
-                  icon: const Icon(
-                    Icons.sms_outlined,
-                    size: 20,
-                    color: AppColors.secondary,
-                  ),
-                  tooltip: 'Send SMS',
-                  onPressed: () => _smsLandlord(phone),
-                ),
-                IconButton.filledTonal(
-                  icon: const Icon(
-                    Icons.send_rounded,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  tooltip: 'Contact with Telegram',
-                  onPressed: () => _telegramLandlord(phone),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  tooltip: 'Copy phone number',
-                  onPressed: () => _copyToClipboard(phone, 'Phone number'),
-                ),
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildBottomActionBar(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barBg = isDark ? AppColors.backgroundDark : Colors.white;
+    final borderCol =
+        isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.borderLight;
 
     if (_isOwner) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.surfaceDark : Colors.white,
-          border: Border(
-            top: BorderSide(
-              color: isDark ? AppColors.borderDark : AppColors.borderLight,
-            ),
-          ),
+          color: barBg,
+          border: Border(top: BorderSide(color: borderCol)),
         ),
         child: SafeArea(
+          top: false,
           child: Row(
             children: [
               Expanded(
@@ -1146,6 +1451,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26),
+                    ),
                   ),
                   onPressed: _toggleAvailability,
                 ),
@@ -1158,7 +1466,11 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
+                    elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26),
+                    ),
                   ),
                   onPressed: () async {
                     final updated = await Navigator.of(context).push<Property>(
@@ -1170,9 +1482,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                       ),
                     );
                     if (updated != null && mounted) {
-                      setState(() {
-                        _property = updated;
-                      });
+                      setState(() => _property = updated);
                     }
                   },
                 ),
@@ -1183,119 +1493,50 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
       );
     }
 
-    // Tenant / Buyer action bar
     final phone = _property.landlordPhone;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          ),
-        ),
+        color: barBg,
+        border: Border(top: BorderSide(color: borderCol)),
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _property.listingType == ListingType.sale
-                            ? 'Sale Price'
-                            : 'Monthly Rent',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      Text(
-                        _property.formattedRent,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: isDark
-                              ? AppColors.primaryLight
-                              : AppColors.primary,
-                        ),
-                      ),
-                    ],
-                  ),
+        top: false,
+        child: SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: Tooltip(
+            message: phone.isNotEmpty
+                ? 'Call Owner ($phone)'
+                : 'Contact Owner',
+            child: ElevatedButton.icon(
+              icon: Icon(
+                phone.isNotEmpty
+                    ? Icons.phone_rounded
+                    : Icons.chat_bubble_outline_rounded,
+                size: 19,
+              ),
+              label: Text(
+                phone.isNotEmpty ? 'Call Owner' : 'Contact Owner',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
-                if (phone.isNotEmpty) ...[
-                  IconButton.filledTonal(
-                    icon: const Icon(
-                      Icons.phone_rounded,
-                      color: AppColors.navy,
-                    ),
-                    tooltip: 'Call Owner ($phone)',
-                    onPressed: () => _callLandlord(phone),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton.filledTonal(
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.primarySoft,
-                    ),
-                    icon: const Icon(
-                      Icons.chat_rounded,
-                      color: AppColors.primary,
-                    ),
-                    tooltip: 'WhatsApp Owner',
-                    onPressed: () => _whatsappLandlord(phone),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                    label: Text(
-                      _property.listingType == ListingType.sale
-                          ? 'Inquire / Offer'
-                          : 'Inquire / Visit',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: () {
-                      AuthRequiredSheet.requireAuth(
-                        context,
-                        authController: widget.authController,
-                        title: 'Sign In for In-App Messaging',
-                        description:
-                            'Log in to send in-app inquiries or schedule a property visit — or tap Call / WhatsApp right now without logging in!',
-                        icon: Icons.chat_bubble_outline_rounded,
-                        onAuthenticated: () async {
-                          final authedUser = widget.authController.currentUser;
-                          if (authedUser == null || !mounted) return;
-                          InquiryBottomSheet.show(
-                            context,
-                            property: _property,
-                            currentUser: authedUser,
-                          );
-                        },
-                      );
-                    },
-                  ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(26),
                 ),
-              ],
+              ),
+              onPressed: () => phone.isNotEmpty
+                  ? _callLandlord(phone)
+                  : _showContactSheet(context),
             ),
-          ],
+          ),
         ),
       ),
     );

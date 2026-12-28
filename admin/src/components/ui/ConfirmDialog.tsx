@@ -26,19 +26,19 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-2xl border border-line-subtle bg-card p-6 shadow-xl">
         <div className="flex items-start gap-3">
           {danger && (
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive-soft text-destructive-text">
               <AlertTriangle className="h-5 w-5" />
             </div>
           )}
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-base font-semibold text-ink">
               {title}
             </h3>
-            <p className="mt-1.5 text-sm text-slate-600 dark:text-zinc-400">
+            <p className="mt-1.5 text-sm text-ink-secondary">
               {description}
             </p>
           </div>
@@ -49,7 +49,7 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink disabled:opacity-60"
           >
             Cancel
           </button>
@@ -57,10 +57,10 @@ export function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${
+            className={`rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors disabled:opacity-60 ${
               danger
                 ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-betora hover:bg-[#14432c]'
+                : 'bg-betora hover:bg-betora-hover'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

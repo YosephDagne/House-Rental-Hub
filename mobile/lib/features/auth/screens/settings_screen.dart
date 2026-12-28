@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/api_service.dart';
 import '../controllers/auth_controller.dart';
@@ -18,8 +19,8 @@ class SettingsScreen extends StatelessWidget {
         final dialogBg = isDark ? const Color(0xFF1F221F) : Colors.white;
         final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
         final accent = isDark
-            ? const Color(0xFF48C785)
-            : const Color(0xFF1A5638);
+            ? AppColors.primaryLight
+            : AppColors.primary;
         final unselectedRing = isDark
             ? Colors.white.withAlpha(220)
             : const Color(0xFF6B7280);
@@ -135,8 +136,8 @@ class SettingsScreen extends StatelessWidget {
         final dialogBg = isDark ? const Color(0xFF1F221F) : Colors.white;
         final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
         final accent = isDark
-            ? const Color(0xFF48C785)
-            : const Color(0xFF1A5638);
+            ? AppColors.primaryLight
+            : AppColors.primary;
         final unselectedRing = isDark
             ? Colors.white.withAlpha(220)
             : const Color(0xFF6B7280);
@@ -296,7 +297,7 @@ class SettingsScreen extends StatelessWidget {
       builder: (context, _) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final bgColor = isDark
-            ? const Color(0xFF0E110E)
+            ? AppColors.backgroundDark
             : const Color(0xFFF5F7F6);
         final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
         final subtitleColor = isDark
@@ -304,7 +305,7 @@ class SettingsScreen extends StatelessWidget {
             : const Color(0xFF5D6E66);
         final iconColor = isDark
             ? const Color(0xFF52C78B)
-            : const Color(0xFF1A5638);
+            : AppColors.primary;
         final themeLabel = switch (authController.themeMode) {
           ThemeMode.light => 'Light',
           ThemeMode.dark => 'Dark',
@@ -516,18 +517,18 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
-    final cardBg = isDark ? const Color(0xFF1A1E1B) : Colors.white;
+    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
+    final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final cardBorder = isDark
-        ? const Color(0xFF282E2A)
+        ? AppColors.borderDark
         : const Color(0xFFE3EBE7);
     final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
     final subtitleColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
-    final accent = isDark ? const Color(0xFF48C785) : const Color(0xFF1A5638);
+    final accent = isDark ? AppColors.primaryLight : AppColors.primary;
     final dividerColor = isDark
-        ? const Color(0xFF282E2A)
+        ? AppColors.borderDark
         : const Color(0xFFEBF0ED);
 
     return Scaffold(
@@ -567,7 +568,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                     width: 68,
                     height: 68,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1A5638),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: const Icon(

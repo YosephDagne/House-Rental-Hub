@@ -365,9 +365,9 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
+    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
     final barColor = isDark ? const Color(0xFF151816) : Colors.white;
-    final fieldBg = isDark ? const Color(0xFF1A1E1B) : Colors.white;
+    final fieldBg = isDark ? AppColors.cardDark : Colors.white;
     final borderColor = isDark
         ? const Color(0xFF454C47)
         : const Color(0xFFD0DBD5);
@@ -377,8 +377,8 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
         : const Color(0xFF6E8078);
     final counterColor = isDark ? Colors.white70 : const Color(0xFF5D6E66);
     final accentGreen = isDark
-        ? const Color(0xFF48C785)
-        : const Color(0xFF1A5638);
+        ? AppColors.primaryLight
+        : AppColors.primary;
     final activeAmber = const Color(0xFFF59E0B);
     final inactiveCircle = isDark
         ? const Color(0xFF282D2A)
@@ -796,7 +796,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
             child: DropdownButton<PropertyType>(
               value: _selectedCategory,
               isExpanded: true,
-              dropdownColor: isDark ? const Color(0xFF1E2420) : Colors.white,
+              dropdownColor: isDark ? AppColors.cardDark : Colors.white,
               hint: Text(
                 'Property Category *',
                 style: TextStyle(color: hintColor, fontSize: 16),
@@ -839,7 +839,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
             child: DropdownButton<ListingType>(
               value: _selectedListingType,
               isExpanded: true,
-              dropdownColor: isDark ? const Color(0xFF1E2420) : Colors.white,
+              dropdownColor: isDark ? AppColors.cardDark : Colors.white,
               hint: Text(
                 'Listing Type *',
                 style: TextStyle(color: hintColor, fontSize: 16),
@@ -887,8 +887,8 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
         builder: (dialogContext, setDialogState) {
           final isDark = Theme.of(dialogContext).brightness == Brightness.dark;
           final accentGreen = isDark
-              ? const Color(0xFF48C785)
-              : const Color(0xFF1A5638);
+              ? AppColors.primaryLight
+              : AppColors.primary;
           return AlertDialog(
             title: const Row(
               children: [

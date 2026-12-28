@@ -1,11 +1,211 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+ * BETORA Admin — Single Authoritative Global Theme System
+ * Every page, layout, card, form, table, dialog, and badge reads from these
+ * centralized semantic tokens. Do not define page-specific palettes.
+ * ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Canonical semantic tokens */
+  --background: #f4f6f5;
+  --foreground: #0f172a;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #1a5638;
+  --primary-hover: #14432c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eaf3ee;
+  --primary-text: #1a5638;
+
+  --secondary: #f1f5f3;
+  --secondary-foreground: #334155;
+
+  --muted: #f4f7f5;
+  --muted-foreground: #64748b;
+
+  --border: #dfe6e2;
+  --border-strong: #cdd7d2;
+  --input: #ffffff;
+  --ring: rgba(26, 86, 56, 0.24);
+
+  --destructive: #dc2626;
+  --destructive-hover: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fef2f2;
+  --destructive-border: #fecaca;
+  --destructive-text: #b91c1c;
+
+  /* Layout surface aliases (derived strictly from canonical tokens) */
+  --bg-page: var(--background);
+  --bg-secondary: var(--muted);
+  --bg-sidebar: var(--card);
+  --bg-header: color-mix(in srgb, var(--card) 92%, transparent);
+  --bg-card: var(--card);
+  --bg-surface: var(--muted);
+  --bg-input: var(--input);
+  --bg-hover: var(--secondary);
+
+  --text-primary: var(--foreground);
+  --text-secondary: var(--secondary-foreground);
+  --text-muted: var(--muted-foreground);
+
+  --border-subtle: var(--border);
+  --border-default: var(--border-strong);
+
+  --accent: var(--primary);
+  --accent-hover: var(--primary-hover);
+  --accent-soft: var(--primary-soft);
+  --accent-text: var(--primary-text);
+  --ring-focus: var(--ring);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Canonical semantic tokens — unified dark palette */
+  --background: #0d110f;
+  --foreground: #f1f5f2;
+
+  --card: #151b18;
+  --card-foreground: #f1f5f2;
+
+  --popover: #18201c;
+  --popover-foreground: #f1f5f2;
+
+  --primary: #1a5638;
+  --primary-hover: #216b46;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(72, 199, 133, 0.14);
+  --primary-text: #56cf92;
+
+  --secondary: #1d2520;
+  --secondary-foreground: #c4d0c8;
+
+  --muted: #19201c;
+  --muted-foreground: #8c9b91;
+
+  --border: #232d27;
+  --border-strong: #2f3c34;
+  --input: #111613;
+  --ring: rgba(86, 207, 146, 0.28);
+
+  --destructive: #ef4444;
+  --destructive-hover: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: rgba(239, 68, 68, 0.12);
+  --destructive-border: rgba(239, 68, 68, 0.35);
+  --destructive-text: #fca5a5;
+}
+
 @theme inline {
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-betora: #1a5638;
+
+  /* Canonical Tailwind utilities */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-text: var(--destructive-text);
+
+  /* Brand & layout utility aliases */
+  --color-betora: var(--primary);
+  --color-betora-hover: var(--primary-hover);
+  --color-betora-soft: var(--primary-soft);
   --color-betora-light: #48c785;
+  --color-accent-text: var(--primary-text);
+
+  --color-page: var(--bg-page);
+  --color-secondary-bg: var(--bg-secondary);
+  --color-sidebar: var(--bg-sidebar);
+  --color-header: var(--bg-header);
+  --color-surface: var(--bg-surface);
+  --color-hover: var(--bg-hover);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-line-subtle: var(--border-subtle);
+  --color-line: var(--border-default);
 }
 
 body {
   margin: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+/* Consistent focus ring and placeholder contrast across native form controls */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--primary-text);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.9;
+}
+
+select option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+code {
+  border-radius: 0.375rem;
+  background-color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.35rem;
+  font-size: 0.85em;
+  color: var(--foreground);
+}
+
+/* Refined scrollbars matching the active theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted-foreground);
 }

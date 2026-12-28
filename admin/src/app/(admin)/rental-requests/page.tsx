@@ -98,28 +98,28 @@ export default function RentalRequestsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Rental Requests
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Manage community housing and roommate requests submitted from the mobile app.
           </p>
         </div>
         <button
           type="button"
           onClick={() => load(page)}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#141815]">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line-subtle bg-card p-4">
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
         >
           <option value="">All Statuses</option>
           <option value="ACTIVE">Active</option>
@@ -131,12 +131,12 @@ export default function RentalRequestsPage() {
           value={searchFilter}
           onChange={(e) => setSearchFilter(e.target.value)}
           placeholder="Search title, city, or area..."
-          className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="w-full max-w-xs rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm "
         />
         <button
           type="button"
           onClick={() => load(1)}
-          className="rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c]"
+          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
         >
           Search
         </button>
@@ -145,7 +145,7 @@ export default function RentalRequestsPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => load(page)} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="overflow-hidden rounded-2xl border border-line-subtle bg-card">
           {loading ? (
             <LoadingState label="Loading rental requests..." />
           ) : requests.length === 0 ? (
@@ -153,7 +153,7 @@ export default function RentalRequestsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+                <thead className="border-b border-line-subtle bg-surface text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <tr>
                     <th className="px-4 py-3">Request</th>
                     <th className="px-4 py-3">Category</th>
@@ -165,29 +165,29 @@ export default function RentalRequestsPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-line-subtle">
                   {requests.map((r) => {
                     const id = r.id || r._id || '';
                     return (
-                      <tr key={id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                      <tr key={id} className="transition-colors hover:bg-hover/60">
                         <td className="px-4 py-3">
-                          <div className="max-w-xs truncate font-semibold text-slate-900 dark:text-white">
+                          <div className="max-w-xs truncate font-semibold text-ink">
                             {r.title}
                           </div>
-                          <div className="max-w-xs truncate text-xs text-slate-500 dark:text-zinc-400">
+                          <div className="max-w-xs truncate text-xs text-ink-muted">
                             {r.user?.fullName || 'User'}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {r.propertyType}
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {r.city}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-900 dark:text-white">
+                        <td className="px-4 py-3 whitespace-nowrap font-medium text-ink">
                           {formatEtb(r.maxBudget)}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 whitespace-nowrap text-ink-secondary">
                           {r.contactPhone}
                         </td>
                         <td className="px-4 py-3">
@@ -195,7 +195,7 @@ export default function RentalRequestsPage() {
                             {r.status}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-500 dark:text-zinc-400">
+                        <td className="px-4 py-3 whitespace-nowrap text-ink-muted">
                           {formatDate(r.createdAt)}
                         </td>
                         <td className="px-4 py-3">
@@ -208,7 +208,7 @@ export default function RentalRequestsPage() {
                                   e.target.value as 'ACTIVE' | 'FULFILLED' | 'CANCELLED',
                                 )
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                              className="rounded-lg border border-line bg-input text-ink px-2 py-1 text-xs "
                             >
                               <option value="ACTIVE">Active</option>
                               <option value="FULFILLED">Fulfilled</option>
@@ -218,7 +218,7 @@ export default function RentalRequestsPage() {
                               type="button"
                               title="Delete"
                               onClick={() => setDeleteTarget(r)}
-                              className="rounded-lg border border-red-300 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+                              className="rounded-lg border border-destructive-border bg-destructive-soft p-1.5 text-destructive-text transition-colors hover:opacity-90"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>

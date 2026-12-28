@@ -46,7 +46,7 @@ class _PropertyImageGalleryState extends State<PropertyImageGallery> {
     if (widget.images.isEmpty) {
       return Container(
         height: widget.height,
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+        color: isDark ? const Color(0xFF1E293B) : AppColors.borderLight,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

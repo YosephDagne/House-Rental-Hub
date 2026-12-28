@@ -711,9 +711,9 @@ class _PropertyFormState extends State<PropertyForm> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.backgroundDark : const Color(0xFFF6F8FA);
+    final bg = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final cardBg = isDark ? AppColors.cardDark : Colors.white;
-    final border = isDark ? AppColors.borderDark : const Color(0xFFE2E8F0);
+    final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final textPrimary = isDark
         ? AppColors.textPrimaryDark
         : AppColors.textPrimaryLight;
@@ -2156,10 +2156,10 @@ class _PurposeChoiceButton extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF1A5638) : const Color(0xFFF3F6F5),
+          color: selected ? AppColors.primary : const Color(0xFFF3F6F5),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? const Color(0xFF1A5638) : const Color(0xFFE2E8F0),
+            color: selected ? AppColors.primary : AppColors.borderLight,
           ),
         ),
         child: Row(
@@ -2238,7 +2238,7 @@ class _InfoBanner extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: isDark
                         ? AppColors.primaryLight
-                        : const Color(0xFF1A5638),
+                        : AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 4),

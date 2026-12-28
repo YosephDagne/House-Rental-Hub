@@ -92,28 +92,28 @@ export default function AgentApplicationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Agent Applications
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Securely inspect private identity documents and approve or decline agent requests.
           </p>
         </div>
         <button
           type="button"
           onClick={() => load(page)}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#141815]">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line-subtle bg-card p-4">
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
         >
           <option value="">All Statuses</option>
           <option value="PENDING">Pending</option>
@@ -125,7 +125,7 @@ export default function AgentApplicationsPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => load(page)} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="overflow-hidden rounded-2xl border border-line-subtle bg-card">
           {loading ? (
             <LoadingState label="Loading agent applications..." />
           ) : apps.length === 0 ? (
@@ -133,7 +133,7 @@ export default function AgentApplicationsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+                <thead className="border-b border-line-subtle bg-surface text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <tr>
                     <th className="px-4 py-3">Applicant</th>
                     <th className="px-4 py-3">Agency</th>
@@ -145,26 +145,26 @@ export default function AgentApplicationsPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-line-subtle">
                   {apps.map((app) => {
                     const id = app.id || app._id || '';
                     return (
-                      <tr key={id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                      <tr key={id} className="transition-colors hover:bg-hover/60">
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-slate-900 dark:text-white">
+                          <div className="font-semibold text-ink">
                             {app.fullName}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-zinc-400">
+                          <div className="text-xs text-ink-muted">
                             {app.phone}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {app.agencyName}
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {app.licenseNumber}
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {app.city}
                         </td>
                         <td className="px-4 py-3">
@@ -173,7 +173,7 @@ export default function AgentApplicationsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleViewDoc(id, 'identity')}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-[#1a5638] hover:bg-slate-100 dark:border-zinc-700 dark:text-emerald-400 dark:hover:bg-zinc-800"
+                                className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium text-accent-text transition-colors hover:bg-hover"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                                 ID Doc
@@ -183,14 +183,14 @@ export default function AgentApplicationsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleViewDoc(id, 'license')}
-                                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                                 License
                               </button>
                             )}
                             {!app.hasIdentityDocument && !app.hasLicenseDocument && (
-                              <span className="text-xs text-slate-400">None</span>
+                              <span className="text-xs text-ink-muted">None</span>
                             )}
                           </div>
                         </td>
@@ -199,7 +199,7 @@ export default function AgentApplicationsPage() {
                             {app.status}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-500 dark:text-zinc-400">
+                        <td className="px-4 py-3 whitespace-nowrap text-ink-muted">
                           {formatDate(app.createdAt)}
                         </td>
                         <td className="px-4 py-3">
@@ -207,7 +207,7 @@ export default function AgentApplicationsPage() {
                             <button
                               type="button"
                               onClick={() => handleReview(id, 'APPROVE')}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#1a5638] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#14432c]"
+                              className="inline-flex items-center gap-1 rounded-lg bg-betora px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-betora-hover"
                             >
                               <Check className="h-3.5 w-3.5" />
                               Approve
@@ -215,7 +215,7 @@ export default function AgentApplicationsPage() {
                             <button
                               type="button"
                               onClick={() => handleReview(id, 'REJECT')}
-                              className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+                              className="inline-flex items-center gap-1 rounded-lg border border-destructive-border bg-destructive-soft px-2.5 py-1.5 text-xs font-semibold text-destructive-text transition-colors hover:opacity-90"
                             >
                               <X className="h-3.5 w-3.5" />
                               Reject

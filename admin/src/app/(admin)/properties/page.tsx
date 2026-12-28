@@ -207,17 +207,17 @@ export default function PropertiesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Properties
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Moderate listings, approve/reject submissions, and manage Featured &amp; Sponsored placement.
           </p>
         </div>
         <button
           type="button"
           onClick={() => load(page)}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -225,11 +225,11 @@ export default function PropertiesPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#141815]">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line-subtle bg-card p-4">
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
         >
           <option value="">All Statuses</option>
           <option value="ACTIVE">Approved (Active)</option>
@@ -246,19 +246,19 @@ export default function PropertiesPage() {
           value={searchFilter}
           onChange={(e) => setSearchFilter(e.target.value)}
           placeholder="Search title or area..."
-          className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="w-full max-w-xs rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm "
         />
         <input
           type="text"
           value={cityFilter}
           onChange={(e) => setCityFilter(e.target.value)}
           placeholder="Filter by city..."
-          className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="w-full max-w-xs rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm "
         />
         <button
           type="button"
           onClick={() => load(1)}
-          className="rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c]"
+          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
         >
           Apply
         </button>
@@ -267,7 +267,7 @@ export default function PropertiesPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => load(page)} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="overflow-hidden rounded-2xl border border-line-subtle bg-card">
           {loading ? (
             <LoadingState label="Loading properties..." />
           ) : properties.length === 0 ? (
@@ -278,7 +278,7 @@ export default function PropertiesPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+                <thead className="border-b border-line-subtle bg-surface text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <tr>
                     <th className="px-4 py-3">Property</th>
                     <th className="px-4 py-3">Type</th>
@@ -289,27 +289,27 @@ export default function PropertiesPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-line-subtle">
                   {properties.map((p) => {
                     const id = p.id || p._id || '';
                     const priceAmount = p.price?.amount ?? p.monthlyRent ?? 0;
                     return (
-                      <tr key={id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                      <tr key={id} className="transition-colors hover:bg-hover/60">
                         <td className="px-4 py-3">
-                          <div className="max-w-xs truncate font-semibold text-slate-900 dark:text-white">
+                          <div className="max-w-xs truncate font-semibold text-ink">
                             {p.title}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-zinc-400">
+                          <div className="text-xs text-ink-muted">
                             {p.listingType} · {p.bedrooms} bd · {p.bathrooms} ba
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {p.propertyType}
                         </td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 text-ink-secondary">
                           {p.location?.city || '—'}
                         </td>
-                        <td className="px-4 py-3 font-medium whitespace-nowrap text-slate-900 dark:text-white">
+                        <td className="px-4 py-3 font-medium whitespace-nowrap text-ink">
                           {formatEtb(priceAmount)}
                         </td>
                         <td className="px-4 py-3">
@@ -317,7 +317,7 @@ export default function PropertiesPage() {
                             {p.isFeatured && <Badge variant="success">Featured</Badge>}
                             {p.isSponsored && <Badge variant="warning">Sponsored</Badge>}
                             {!p.isFeatured && !p.isSponsored && (
-                              <span className="text-xs text-slate-400">—</span>
+                              <span className="text-xs text-ink-muted">—</span>
                             )}
                           </div>
                         </td>
@@ -335,7 +335,7 @@ export default function PropertiesPage() {
                               className={`rounded-lg border p-1.5 ${
                                 p.isFeatured
                                   ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                  : 'border-slate-300 text-slate-500 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                                  : 'border-line bg-card text-ink-muted transition-colors hover:bg-hover hover:text-ink'
                               }`}
                             >
                               <Star className="h-4 w-4" />
@@ -347,7 +347,7 @@ export default function PropertiesPage() {
                               className={`rounded-lg border p-1.5 ${
                                 p.isSponsored
                                   ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
-                                  : 'border-slate-300 text-slate-500 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800'
+                                  : 'border-line bg-card text-ink-muted transition-colors hover:bg-hover hover:text-ink'
                               }`}
                             >
                               <Megaphone className="h-4 w-4" />
@@ -356,7 +356,7 @@ export default function PropertiesPage() {
                               type="button"
                               title="View Details"
                               onClick={() => setViewTarget(p)}
-                              className="rounded-lg border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                              className="rounded-lg border border-line bg-card p-1.5 text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                             >
                               <Eye className="h-4 w-4" />
                             </button>
@@ -383,7 +383,7 @@ export default function PropertiesPage() {
                               type="button"
                               title="Edit Property"
                               onClick={() => openEdit(p)}
-                              className="rounded-lg border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                              className="rounded-lg border border-line bg-card p-1.5 text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                             >
                               <Pencil className="h-4 w-4" />
                             </button>
@@ -391,7 +391,7 @@ export default function PropertiesPage() {
                               type="button"
                               title="Delete"
                               onClick={() => setDeleteTarget(p)}
-                              className="rounded-lg border border-red-300 bg-red-50 p-1.5 text-red-700 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
+                              className="rounded-lg border border-destructive-border bg-destructive-soft p-1.5 text-destructive-text transition-colors hover:opacity-90"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -414,38 +414,38 @@ export default function PropertiesPage() {
       )}
 
       {editTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-line-subtle bg-card p-6 shadow-xl ">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-ink">
                 Edit Property
               </h2>
               <button
                 type="button"
                 onClick={() => setEditTarget(null)}
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-hover hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <form onSubmit={handleSaveEdit} className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-zinc-400">Title</label>
+                <label className="mb-1 block text-xs font-medium text-ink-secondary">Title</label>
                 <input
                   type="text"
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                  className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-zinc-400">Status</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">Status</label>
                   <select
                     value={editStatus}
                     onChange={(e) => setEditStatus(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
                   >
                     <option value="ACTIVE">Active</option>
                     <option value="PENDING_REVIEW">Pending Review</option>
@@ -457,60 +457,60 @@ export default function PropertiesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-zinc-400">Price (ETB)</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">Price (ETB)</label>
                   <input
                     type="number"
                     min={0}
                     required
                     value={editPrice}
                     onChange={(e) => setEditPrice(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
                   />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-zinc-400">Bedrooms</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">Bedrooms</label>
                   <input
                     type="number"
                     min={0}
                     value={editBedrooms}
                     onChange={(e) => setEditBedrooms(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-zinc-400">Bathrooms</label>
+                  <label className="mb-1 block text-xs font-medium text-ink-secondary">Bathrooms</label>
                   <input
                     type="number"
                     min={0}
                     value={editBathrooms}
                     onChange={(e) => setEditBathrooms(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
                   />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-zinc-400">Verification Note</label>
+                <label className="mb-1 block text-xs font-medium text-ink-secondary">Verification Note</label>
                 <input
                   type="text"
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                  className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditTarget(null)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-zinc-700 dark:text-zinc-300"
+                  className="rounded-xl border border-line bg-card px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c] disabled:opacity-60"
+                  className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover disabled:opacity-60"
                 >
                   {savingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -521,14 +521,14 @@ export default function PropertiesPage() {
       )}
 
       {viewTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-line-subtle bg-card p-6 shadow-xl ">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-bold text-ink">
                   {viewTarget.title}
                 </h2>
-                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                   <Badge variant={statusBadgeVariant(viewTarget.status)}>
                     {viewTarget.status}
                   </Badge>
@@ -542,7 +542,7 @@ export default function PropertiesPage() {
               <button
                 type="button"
                 onClick={() => setViewTarget(null)}
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+                className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-hover hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -563,31 +563,31 @@ export default function PropertiesPage() {
             )}
 
             <div className="space-y-3 text-sm">
-              <p className="text-slate-700 dark:text-zinc-300">
+              <p className="text-ink-secondary">
                 {viewTarget.description || 'No description provided.'}
               </p>
-              <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-xs dark:bg-zinc-900">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-line-subtle bg-surface p-3 text-xs">
                 <div>
-                  <span className="text-slate-500 dark:text-zinc-400">Location</span>
-                  <div className="font-medium text-slate-900 dark:text-white">
+                  <span className="text-ink-muted">Location</span>
+                  <div className="font-medium text-ink">
                     {[viewTarget.location?.neighborhood, viewTarget.location?.subCity, viewTarget.location?.city, viewTarget.location?.region].filter(Boolean).join(', ') || '—'}
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-zinc-400">Owner / Agent</span>
-                  <div className="font-medium text-slate-900 dark:text-white">
+                  <span className="text-ink-muted">Owner / Agent</span>
+                  <div className="font-medium text-ink">
                     {viewTarget.owner?.fullName || '—'} ({viewTarget.owner?.phone || viewTarget.owner?.email || 'No contact'})
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-zinc-400">Specs</span>
-                  <div className="font-medium text-slate-900 dark:text-white">
+                  <span className="text-ink-muted">Specs</span>
+                  <div className="font-medium text-ink">
                     {viewTarget.bedrooms} bd · {viewTarget.bathrooms} ba · {viewTarget.area} m²
                   </div>
                 </div>
                 {viewTarget.verificationNote && (
                   <div>
-                    <span className="text-slate-500 dark:text-zinc-400">Moderation Note</span>
+                    <span className="text-ink-muted">Moderation Note</span>
                     <div className="font-medium text-amber-700 dark:text-amber-300">
                       {viewTarget.verificationNote}
                     </div>
@@ -610,7 +610,7 @@ export default function PropertiesPage() {
               <button
                 type="button"
                 onClick={() => setApproveTarget(viewTarget)}
-                className="rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c]"
+                className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
               >
                 Approve &amp; Publish
               </button>
@@ -620,12 +620,12 @@ export default function PropertiesPage() {
       )}
 
       {rejectTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-[#141815]">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-line-subtle bg-card p-6 shadow-xl ">
+            <h2 className="text-lg font-bold text-ink">
               Reject Property
             </h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-ink-muted">
               Provide a clear reason for rejecting &ldquo;{rejectTarget.title}&rdquo;. The owner will be notified.
             </p>
             <form onSubmit={handleConfirmReject} className="mt-4 space-y-3">
@@ -635,7 +635,7 @@ export default function PropertiesPage() {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="e.g., Photos are blurry or price appears incomplete."
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                className="w-full rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -644,14 +644,14 @@ export default function PropertiesPage() {
                     setRejectTarget(null);
                     setRejectReason('');
                   }}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-zinc-700 dark:text-zinc-300"
+                  className="rounded-xl border border-line bg-card px-4 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={rejecting}
-                  className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  className="rounded-xl bg-destructive px-4 py-2 text-sm font-semibold text-white hover:bg-destructive-hover disabled:opacity-60"
                 >
                   {rejecting ? 'Rejecting...' : 'Confirm Reject'}
                 </button>

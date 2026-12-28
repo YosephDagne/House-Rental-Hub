@@ -301,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                                     MaterialTapTargetSize
                                                         .shrinkWrap,
                                                 activeColor:
-                                                    const Color(0xFF1A5638),
+                                                    AppColors.primary,
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(5),
@@ -343,7 +343,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: TextButton.styleFrom(
                                         foregroundColor: isDark
                                             ? AppColors.primaryLight
-                                            : const Color(0xFF1A5638),
+                                            : AppColors.primary,
                                         padding: EdgeInsets.zero,
                                         minimumSize: Size.zero,
                                         tapTargetSize:
@@ -366,7 +366,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   height: 52,
                                   child: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF1A5638),
+                                      backgroundColor: AppColors.primary,
                                       foregroundColor: Colors.white,
                                       elevation: 2,
                                       shape: RoundedRectangleBorder(
@@ -426,7 +426,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                           fontWeight: FontWeight.w700,
                                           color: isDark
                                               ? AppColors.primaryLight
-                                              : const Color(0xFF1A5638),
+                                              : AppColors.primary,
                                         ),
                                       ),
                                     ),

@@ -60,17 +60,17 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Dashboard Overview
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Real-time marketplace metrics from MongoDB
           </p>
         </div>
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -82,17 +82,17 @@ export default function DashboardPage() {
         {cards.map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]"
+            className="flex items-center justify-between rounded-2xl border border-line-subtle bg-card p-5"
           >
             <div>
-              <p className="text-sm font-medium text-slate-500 dark:text-zinc-400">
+              <p className="text-sm font-medium text-ink-muted">
                 {label}
               </p>
-              <p className="mt-1.5 text-3xl font-bold text-slate-900 dark:text-white">
+              <p className="mt-1.5 text-3xl font-bold text-ink">
                 {value.toLocaleString()}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1a5638]/10 text-[#1a5638] dark:bg-emerald-950 dark:text-emerald-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-betora-soft text-accent-text">
               <Icon className="h-6 w-6" />
             </div>
           </div>
@@ -101,54 +101,54 @@ export default function DashboardPage() {
 
       {/* Breakdowns */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]">
-          <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-line-subtle bg-card p-5">
+          <h2 className="mb-4 text-base font-semibold text-ink">
             Users by Role
           </h2>
-          <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+          <div className="divide-y divide-line-subtle">
             {Object.entries(stats.users.byRole).length > 0 ? (
               Object.entries(stats.users.byRole).map(([role, count]) => (
                 <div
                   key={role}
                   className="flex items-center justify-between py-2.5 text-sm"
                 >
-                  <span className="font-medium text-slate-700 dark:text-zinc-300">
+                  <span className="font-medium text-ink-secondary">
                     {role}
                   </span>
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="font-bold text-ink">
                     {count.toLocaleString()}
                   </span>
                 </div>
               ))
             ) : (
-              <p className="py-4 text-sm text-slate-500 dark:text-zinc-400">
+              <p className="py-4 text-sm text-ink-muted">
                 No user role data available.
               </p>
             )}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]">
-          <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-line-subtle bg-card p-5">
+          <h2 className="mb-4 text-base font-semibold text-ink">
             Top Cities (Active Listings)
           </h2>
-          <div className="divide-y divide-slate-100 dark:divide-zinc-800">
+          <div className="divide-y divide-line-subtle">
             {stats.properties.topCities.length > 0 ? (
               stats.properties.topCities.map((city) => (
                 <div
                   key={city._id || 'unknown'}
                   className="flex items-center justify-between py-2.5 text-sm"
                 >
-                  <span className="font-medium text-slate-700 dark:text-zinc-300">
+                  <span className="font-medium text-ink-secondary">
                     {city._id || 'Unspecified'}
                   </span>
-                  <span className="font-bold text-slate-900 dark:text-white">
+                  <span className="font-bold text-ink">
                     {city.count.toLocaleString()}
                   </span>
                 </div>
               ))
             ) : (
-              <p className="py-4 text-sm text-slate-500 dark:text-zinc-400">
+              <p className="py-4 text-sm text-ink-muted">
                 No active city data available.
               </p>
             )}
@@ -156,8 +156,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]">
-        <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
+      <div className="rounded-2xl border border-line-subtle bg-card p-5">
+        <h2 className="mb-4 text-base font-semibold text-ink">
           Active Listings by Property Type
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -165,18 +165,18 @@ export default function DashboardPage() {
             stats.properties.byType.map((item) => (
               <div
                 key={item._id}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-900"
+                className="rounded-xl border border-line-subtle bg-surface p-3.5"
               >
-                <div className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                <div className="text-xs font-medium text-ink-muted">
                   {item._id}
                 </div>
-                <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                <div className="mt-1 text-xl font-bold text-ink">
                   {item.count.toLocaleString()}
                 </div>
               </div>
             ))
           ) : (
-            <p className="text-sm text-slate-500 dark:text-zinc-400">
+            <p className="text-sm text-ink-muted">
               No active listings yet.
             </p>
           )}

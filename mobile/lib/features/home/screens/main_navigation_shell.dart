@@ -219,7 +219,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         : const Color(0xFFDCEEE4);
     final activeColor = isDark
         ? const Color(0xFF6EE7B7)
-        : const Color(0xFF1A5638);
+        : AppColors.primary;
     final inactiveColor = isDark ? Colors.white60 : const Color(0xFF3E4C46);
 
     return Expanded(

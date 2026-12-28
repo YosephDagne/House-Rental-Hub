@@ -146,7 +146,7 @@ class AuthRequiredSheet {
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A5638),
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -180,7 +180,7 @@ class AuthRequiredSheet {
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF1A5638),
+                      foregroundColor: AppColors.primary,
                       side: const BorderSide(color: Color(0xFF1A5638)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),

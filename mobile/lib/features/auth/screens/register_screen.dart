@@ -150,7 +150,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A5638),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(),
@@ -237,7 +237,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
     final subtitleColor = isDark ? Colors.white70 : const Color(0xFF476054);
     final accentColor =
-        isDark ? AppColors.primaryLight : const Color(0xFF1A5638);
+        isDark ? AppColors.primaryLight : AppColors.primary;
 
     return Scaffold(
       body: Container(
@@ -522,7 +522,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   height: 52,
                                   child: ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF1A5638),
+                                      backgroundColor: AppColors.primary,
                                       foregroundColor: Colors.white,
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(

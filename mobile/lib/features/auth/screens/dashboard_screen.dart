@@ -254,17 +254,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final firstName = user != null && user.fullName.trim().isNotEmpty
         ? user.fullName.trim().split(' ').first
         : 'Guest';
-    final pageBg = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
+    final pageBg = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
     final headingColor = isDark ? Colors.white : const Color(0xFF112A1F);
     final dividerColor = isDark
-        ? const Color(0xFF2B302D)
+        ? AppColors.borderDark
         : const Color(0xFFD9E2DD);
     final mutedText = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
     final activeGreen = isDark
         ? const Color(0xFF48BB88)
-        : const Color(0xFF1A5638);
+        : AppColors.primary;
     final inactiveDot = isDark
         ? const Color(0xFF2A322D)
         : const Color(0xFFC9D4CE);
@@ -771,7 +771,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : const Color(0xFF5D6E66);
     final priceColor = isDark
         ? const Color(0xFF39A96E)
-        : const Color(0xFF1A5638);
+        : AppColors.primary;
     final imageUrl = property.images.isNotEmpty
         ? property.images.first.url
         : '';
@@ -1161,7 +1161,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildPhotoFallback(bool isDark, double logoSize) {
     return Container(
-      color: isDark ? const Color(0xFF153447) : const Color(0xFFE2E8F0),
+      color: isDark ? const Color(0xFF153447) : AppColors.borderLight,
       child: Center(
         child: Opacity(
           opacity: 0.4,

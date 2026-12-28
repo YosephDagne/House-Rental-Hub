@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../controllers/property_controller.dart';
 import '../widgets/property_card.dart';
@@ -169,17 +170,17 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
+    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
     final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
     final mutedColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
     final filterBorderColor = isDark
         ? Colors.white.withAlpha(200)
-        : const Color(0xFF1A5638);
+        : AppColors.primary;
     final accentGreen = isDark
-        ? const Color(0xFF48C785)
-        : const Color(0xFF1A5638);
+        ? AppColors.primaryLight
+        : AppColors.primary;
     final topPad = MediaQuery.of(context).padding.top;
 
     return Scaffold(

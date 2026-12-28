@@ -84,7 +84,7 @@ class _EthiopianPhoneFieldState extends State<EthiopianPhoneField> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final fieldBg = isDark ? const Color(0xFF142B22) : Colors.white;
     final digitCount = widget.controller.text.replaceAll(RegExp(r'[^0-9]'), '').length;
-    final outlineColor = isDark ? AppColors.primaryLight : const Color(0xFF1A5638);
+    final outlineColor = isDark ? AppColors.primaryLight : AppColors.primary;
 
     final prefixWidget = Padding(
       padding: const EdgeInsets.only(left: 12, right: 8),

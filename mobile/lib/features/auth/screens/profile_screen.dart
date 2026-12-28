@@ -105,13 +105,13 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
+    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
     final cardBg = isDark ? const Color(0xFF1A1D1B) : Colors.white;
     final cardBorder = isDark
-        ? const Color(0xFF2B302D)
+        ? AppColors.borderDark
         : const Color(0xFFE2E8E5);
     final dividerColor = isDark
-        ? const Color(0xFF2B302D)
+        ? AppColors.borderDark
         : const Color(0xFFEAEFED);
     final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
     final subtitleColor = isDark
@@ -122,10 +122,10 @@ class ProfileScreen extends StatelessWidget {
         : const Color(0xFF476054);
     final iconColor = isDark
         ? const Color(0xFF54C78F)
-        : const Color(0xFF1A5638);
+        : AppColors.primary;
     final avatarColor = isDark
         ? const Color(0xFF48BB88)
-        : const Color(0xFF1A5638);
+        : AppColors.primary;
     final chevronColor = isDark
         ? const Color(0xFF7D8580)
         : const Color(0xFF8C9A93);

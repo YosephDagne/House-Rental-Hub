@@ -49,10 +49,10 @@ export default function CategoriesPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           Property Categories
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-ink-muted">
           Schema-defined property categories with live active listing counts.
         </p>
       </div>
@@ -69,22 +69,22 @@ export default function CategoriesPage() {
         {SYSTEM_CATEGORIES.map((category) => (
           <div
             key={category}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#141815]"
+            className="flex items-center justify-between rounded-2xl border border-line-subtle bg-card p-5"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1a5638]/10 text-[#1a5638] dark:bg-emerald-950 dark:text-emerald-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-betora-soft text-accent-text">
                 <Tags className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="text-sm font-semibold text-ink">
                   {category}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400">
+                <div className="text-xs text-ink-muted">
                   Active listings
                 </div>
               </div>
             </div>
-            <span className="text-2xl font-bold text-slate-900 dark:text-white">
+            <span className="text-2xl font-bold text-ink">
               {(countMap.get(category) ?? 0).toLocaleString()}
             </span>
           </div>

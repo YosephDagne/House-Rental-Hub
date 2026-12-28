@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:flutter/services.dart';
 import '../models/property.dart';
 
@@ -241,8 +242,8 @@ class _PropertyFiltersScreenState extends State<PropertyFiltersScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
-    final fieldBg = isDark ? const Color(0xFF1A1E1B) : Colors.white;
+    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
+    final fieldBg = isDark ? AppColors.cardDark : Colors.white;
     final borderColor = isDark
         ? const Color(0xFF454C47)
         : const Color(0xFFD0DBD5);
@@ -254,9 +255,9 @@ class _PropertyFiltersScreenState extends State<PropertyFiltersScreen> {
         ? const Color(0xFF7D8580)
         : const Color(0xFF7A8B83);
     final accentGreen = isDark
-        ? const Color(0xFF48C785)
-        : const Color(0xFF1A5638);
-    final dropdownBg = isDark ? const Color(0xFF1E2420) : Colors.white;
+        ? AppColors.primaryLight
+        : AppColors.primary;
+    final dropdownBg = isDark ? AppColors.cardDark : Colors.white;
 
     return Scaffold(
       backgroundColor: bgColor,

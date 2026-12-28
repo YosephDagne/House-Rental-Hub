@@ -107,35 +107,35 @@ export default function UsersPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">
             Users
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-ink-muted">
             Search accounts, inspect roles, verify identity, and activate or deactivate users.
           </p>
         </div>
         <button
           type="button"
           onClick={() => load(page)}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#141815]">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line-subtle bg-card p-4">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search name, phone, or email..."
-          className="w-full max-w-xs rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="w-full max-w-xs rounded-xl border border-line bg-input text-ink px-3.5 py-2 text-sm "
         />
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          className="rounded-xl border border-line bg-input text-ink px-3 py-2 text-sm "
         >
           <option value="">All Roles</option>
           <option value="TENANT">Tenant</option>
@@ -147,7 +147,7 @@ export default function UsersPage() {
         <button
           type="button"
           onClick={() => load(1)}
-          className="rounded-xl bg-[#1a5638] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14432c]"
+          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
         >
           Search
         </button>
@@ -156,7 +156,7 @@ export default function UsersPage() {
       {error ? (
         <ErrorState message={error} onRetry={() => load(page)} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-[#141815]">
+        <div className="overflow-hidden rounded-2xl border border-line-subtle bg-card">
           {loading ? (
             <LoadingState label="Loading users..." />
           ) : users.length === 0 ? (
@@ -164,7 +164,7 @@ export default function UsersPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+                <thead className="border-b border-line-subtle bg-surface text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   <tr>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Phone</th>
@@ -175,21 +175,21 @@ export default function UsersPage() {
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+                <tbody className="divide-y divide-line-subtle">
                   {users.map((u) => {
                     const id = u.id || u._id || '';
                     const isActive = u.isActive !== false;
                     return (
-                      <tr key={id} className="hover:bg-slate-50/70 dark:hover:bg-zinc-900/40">
+                      <tr key={id} className="transition-colors hover:bg-hover/60">
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-slate-900 dark:text-white">
+                          <div className="font-semibold text-ink">
                             {u.fullName}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-zinc-400">
+                          <div className="text-xs text-ink-muted">
                             {u.email || 'No email'}
                           </div>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-700 dark:text-zinc-300">
+                        <td className="px-4 py-3 whitespace-nowrap text-ink-secondary">
                           {u.phone || u.phoneNumber || '—'}
                         </td>
                         <td className="px-4 py-3">
@@ -199,7 +199,7 @@ export default function UsersPage() {
                             <select
                               value={u.role}
                               onChange={(e) => handleRoleChange(u, e.target.value)}
-                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-medium dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                              className="rounded-lg border border-line bg-input text-ink px-2 py-1 text-xs font-medium "
                             >
                               <option value="TENANT">TENANT</option>
                               <option value="BUYER">BUYER</option>
@@ -218,7 +218,7 @@ export default function UsersPage() {
                             {isActive ? 'Active' : 'Disabled'}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-500 dark:text-zinc-400">
+                        <td className="px-4 py-3 whitespace-nowrap text-ink-muted">
                           {formatDate(u.createdAt)}
                         </td>
                         <td className="px-4 py-3">
@@ -227,7 +227,7 @@ export default function UsersPage() {
                               type="button"
                               title={u.isIdentityVerified ? 'Remove Verification' : 'Verify Identity'}
                               onClick={() => handleToggleVerify(u)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                              className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-hover hover:text-ink"
                             >
                               <ShieldCheck className="h-3.5 w-3.5" />
                               {u.isIdentityVerified ? 'Unverify' : 'Verify'}
@@ -237,7 +237,7 @@ export default function UsersPage() {
                               onClick={() => setConfirmUser(u)}
                               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                                 isActive
-                                  ? 'border-red-300 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300'
+                                  ? 'border-destructive-border bg-destructive-soft text-destructive-text transition-colors hover:opacity-90'
                                   : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300'
                               }`}
                             >

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../auth/controllers/auth_controller.dart';
 import '../../properties/controllers/property_controller.dart';
 import '../../properties/models/property.dart';
@@ -64,10 +65,10 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final pageBg = isDark ? const Color(0xFF0E110E) : const Color(0xFFF5F7F6);
-    final cardBg = isDark ? const Color(0xFF1A1E1B) : Colors.white;
+    final pageBg = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
+    final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final cardBorder = isDark
-        ? const Color(0xFF282E2A)
+        ? AppColors.borderDark
         : const Color(0xFFE3EBE7);
     final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
     final mutedColor = isDark
@@ -102,7 +103,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
         return Scaffold(
           backgroundColor: pageBg,
           body: RefreshIndicator(
-            color: const Color(0xFF1A5638),
+            color: AppColors.primary,
             onRefresh: () =>
                 widget.propertyController.loadMyProperties(refresh: true),
             child: SingleChildScrollView(

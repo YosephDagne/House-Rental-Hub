@@ -11,7 +11,7 @@ const variantClasses: Record<BadgeVariant, string> = {
     'bg-red-100 text-red-800 dark:bg-red-950/70 dark:text-red-300 border-red-200 dark:border-red-800',
   info: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800',
   neutral:
-    'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300 border-slate-200 dark:border-zinc-700',
+    'bg-surface text-ink-secondary border-line',
 };
 
 export function Badge({

@@ -62,7 +62,9 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('BETORA'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('BETORA'), findsNothing);
+    expect(find.text('Find your place. Make it home.'), findsNothing);
   });
 
   testWidgets('Test layout of FavoritesScreen', (tester) async {
