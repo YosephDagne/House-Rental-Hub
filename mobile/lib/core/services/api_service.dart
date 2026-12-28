@@ -26,7 +26,10 @@ class ApiService {
   /// Probes [candidateBaseUrls] concurrently and updates [ApiConstants.baseUrl]
   /// with the first reachable URL that returns a successful HTTP response.
   Future<bool> _tryAutoDiscover() async {
-    if (ApiConstants.hasProductionUrlOverride || _isDiscovering) return false;
+    // Never probe cleartext LAN/emulator candidates in release builds.
+    if (kReleaseMode || ApiConstants.hasProductionUrlOverride || _isDiscovering) {
+      return false;
+    }
     _isDiscovering = true;
 
     try {

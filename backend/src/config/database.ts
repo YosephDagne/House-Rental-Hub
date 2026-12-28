@@ -1,17 +1,39 @@
 import mongoose from "mongoose";
 import { config } from "./env";
+import { logger } from "../utils/logger";
 
 /**
- * Thin database connection manager — only handles connect/disconnect.
- * User CRUD lives in auth.service.ts / UserModel directly.
+ * Thin database connection manager — handles pooled connect/disconnect
+ * and connection lifecycle logging.
  */
 class Database {
+  private listenersAttached = false;
+
   async connect(): Promise<void> {
     const uri = config.mongodbUri;
     try {
-      mongoose.set("strictQuery", false);
+      mongoose.set("strictQuery", true);
+
+      if (!this.listenersAttached) {
+        this.listenersAttached = true;
+        mongoose.connection.on("error", (err) => {
+          logger.error("mongodb_error", err);
+        });
+        mongoose.connection.on("disconnected", () => {
+          logger.info("mongodb_disconnected");
+        });
+        mongoose.connection.on("reconnected", () => {
+          logger.info("mongodb_reconnected");
+        });
+      }
+
       await mongoose.connect(uri, {
         serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
+        socketTimeoutMS: 45000,
+        maxPoolSize: 20,
+        minPoolSize: 2,
+        maxIdleTimeMS: 30000,
       });
       console.log("✓ Connected to MongoDB.");
       await this.ensureUserIndexes();

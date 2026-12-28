@@ -63,8 +63,9 @@ async function bootstrap() {
       );
     }
 
+    let lifecycleInterval: NodeJS.Timeout | undefined;
     if (config.features.enableBackgroundJobs) {
-      const lifecycleInterval = setInterval(
+      lifecycleInterval = setInterval(
         () => {
           propertyService.processListingLifecycle().catch((error) => {
             console.error("Listing lifecycle sweep failed:", error);
@@ -78,8 +79,8 @@ async function bootstrap() {
       console.log("Background lifecycle jobs disabled on this replica.");
     }
 
-    // 3. Start HTTP server
-    app.listen(config.port, "0.0.0.0", () => {
+    // 3. Start HTTP server with hardened timeouts
+    const server = app.listen(config.port, "0.0.0.0", () => {
       console.log("====================================================");
       console.log("  🏢 BETORA Backend Server Running");
       console.log(`  🌐 Local:            http://localhost:${config.port}`);
@@ -87,6 +88,37 @@ async function bootstrap() {
       console.log(`  ⚙️  Environment:      ${config.nodeEnv}`);
       console.log("====================================================");
     });
+    server.requestTimeout = 30000;
+    server.headersTimeout = 35000;
+    server.keepAliveTimeout = 65000;
+
+    // 4. Graceful shutdown on SIGTERM / SIGINT
+    let shuttingDown = false;
+    const shutdown = (signal: string) => {
+      if (shuttingDown) return;
+      shuttingDown = true;
+      console.log(`Received ${signal}. Shutting down gracefully...`);
+      if (lifecycleInterval) clearInterval(lifecycleInterval);
+
+      const forceTimer = setTimeout(() => {
+        console.error("Forced shutdown after 10s timeout.");
+        process.exit(1);
+      }, 10000);
+      forceTimer.unref();
+
+      server.close(async () => {
+        try {
+          await db.disconnect();
+        } catch (err) {
+          console.error("Error disconnecting MongoDB:", err);
+        }
+        clearTimeout(forceTimer);
+        process.exit(0);
+      });
+    };
+
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
+    process.on("SIGINT", () => shutdown("SIGINT"));
   } catch (error) {
     console.error("✗ Fatal error starting server:", error);
     process.exit(1);

@@ -189,6 +189,36 @@ test('HTTP security: protected routes reject unauthenticated requests and 404 hi
     const nfJson = await notFound.json();
     assert.equal(nfJson.success, false);
     assert.equal(nfJson.stack, undefined);
+
+    // X-Powered-By header must be stripped
+    assert.equal(rootRes.headers.get('x-powered-by'), null);
+
+    // Health endpoint reports degraded (503) when DB is disconnected
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.status, 503);
+    const healthJson = await healthRes.json();
+    assert.equal(healthJson.database, 'disconnected');
+
+    // NoSQL operator & prototype-pollution sanitizer strips dangerous keys
+    const { sanitizeRequest } = require('../dist/middleware/sanitize.middleware');
+    const fakeReq = {
+      body: {
+        title: 'Safe',
+        $where: '1 == 1',
+        nested: { $ne: null, 'a.b': 'dot', ok: 1 },
+        constructor: { prototype: { polluted: true } },
+      },
+      query: { city: 'Addis', $gt: '0' },
+    };
+    sanitizeRequest(fakeReq, {}, () => {});
+    assert.equal(fakeReq.body.title, 'Safe');
+    assert.equal('$where' in fakeReq.body, false);
+    assert.equal('$ne' in fakeReq.body.nested, false);
+    assert.equal('a.b' in fakeReq.body.nested, false);
+    assert.equal(fakeReq.body.nested.ok, 1);
+    assert.equal(Object.prototype.hasOwnProperty.call(fakeReq.body, 'constructor'), false);
+    assert.equal(fakeReq.query.city, 'Addis');
+    assert.equal('$gt' in fakeReq.query, false);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

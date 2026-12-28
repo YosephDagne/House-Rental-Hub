@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
 import authRoutes from './auth.routes';
 import propertyRoutes from './property.routes';
 import uploadRoutes from './upload.routes';
@@ -14,10 +15,12 @@ import { getAboutSettings } from '../models/app-settings.model';
 
 const router = Router();
 
-// ── Health Check ──────────────────────────────────────────────────────────────
+// ── Health Check (Liveness + DB Readiness) ────────────────────────────────────
 router.get('/health', (_req, res) => {
-  res.status(200).json({
-    status: 'online',
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? 'online' : 'degraded',
+    database: dbReady ? 'connected' : 'disconnected',
     app: 'BETORA API',
     version: '2.0.0',
     timestamp: new Date().toISOString(),

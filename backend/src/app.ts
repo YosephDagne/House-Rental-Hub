@@ -7,8 +7,11 @@ import routes from "./routes";
 import { errorHandler } from "./middleware/error.middleware";
 import { apiLimiter } from "./middleware/rate-limit.middleware";
 import { requestContextMiddleware } from "./middleware/request-context.middleware";
+import { sanitizeRequest } from "./middleware/sanitize.middleware";
 
 const app: Application = express();
+
+app.disable("x-powered-by");
 
 // Trust reverse proxy headers (Nginx, Render, Railway, Cloudflare) for rate limiting & IP logging
 app.set("trust proxy", 1);
@@ -39,9 +42,22 @@ app.use(
   }),
 );
 
-// ─── Body Parsing (with size limits) ─────────────────────────────────────────
+// ─── Body Parsing (with size limits) & Input Sanitization ────────────────────
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+app.use(sanitizeRequest);
+
+// Security cache headers for sensitive vs public reference routes
+app.use(["/api/admin", "/api/v1/admin", "/api/auth", "/api/v1/auth"], (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+app.use(["/api/locations", "/api/v1/locations", "/api/settings/about", "/api/v1/settings/about"], (req, res, next) => {
+  if (req.method === "GET") {
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+  }
+  next();
+});
 
 // Serve locally stored dev uploads when Cloudinary is not configured
 if (!config.isProduction) {

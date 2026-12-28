@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { BACKEND_API_URL, setAuthCookies } from '@/lib/server-auth';
+import {
+  BACKEND_API_URL,
+  setAuthCookies,
+  verifySameOrigin,
+} from '@/lib/server-auth';
 
 export async function POST(request: NextRequest) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { success: false, message: 'Cross-site request blocked (CSRF protection).' },
+      { status: 403 },
+    );
+  }
   try {
     const body = await request.json();
     const res = await fetch(`${BACKEND_API_URL}/api/auth/login`, {
@@ -9,6 +19,7 @@ export async function POST(request: NextRequest) {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),
       cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
     });
 
     const data = await res.json().catch(() => ({}));
