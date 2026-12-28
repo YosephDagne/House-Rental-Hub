@@ -3,7 +3,7 @@ import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2 } from 'lucide-r
 export function LoadingState({ label = 'Loading data...' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-slate-500 dark:text-zinc-400">
-      <Loader2 className="h-7 w-7 animate-spin text-[#1a5638] dark:text-emerald-400" />
+      <Loader2 className="h-7 w-7 animate-spin text-betora dark:text-emerald-400" />
       <p className="mt-3 text-sm">{label}</p>
     </div>
   );

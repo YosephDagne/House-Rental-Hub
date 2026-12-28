@@ -60,7 +60,7 @@ export function ConfirmDialog({
             className={`rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${
               danger
                 ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-[#1a5638] hover:bg-[#14432c]'
+                : 'bg-betora hover:bg-[#14432c]'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

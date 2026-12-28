@@ -690,13 +690,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final imageUrl = property.images.isNotEmpty
         ? property.images.first.url
         : '';
-    final isSale = property.listingType == ListingType.sale;
-    final locationText = [
-      property.location.specificArea,
-      property.location.city,
-      'Ethiopia',
-    ].where((s) => s.trim().isNotEmpty).join(', ');
-    final priceText = _formatEtbHero(property);
 
     return GestureDetector(
       onTap: () {
@@ -725,186 +718,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
             else
               _buildPhotoFallback(isDark, 48),
 
-            // Dark readability gradient
+            // Dark readability gradient for the title
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withAlpha(35),
-                    Colors.black.withAlpha(70),
-                    Colors.black.withAlpha(205),
+                    Colors.transparent,
+                    Colors.black.withAlpha(30),
+                    Colors.black.withAlpha(190),
                   ],
-                  stops: const [0.0, 0.45, 1.0],
+                  stops: const [0.0, 0.55, 1.0],
                 ),
               ),
             ),
 
-            // Top Badges
-            Positioned(
-              top: 14,
-              left: 14,
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF42B87D),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      isSale ? 'Sale' : 'Rent',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withAlpha(110),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withAlpha(50),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.star_rounded,
-                          color: Color(0xFFFACC15),
-                          size: 15,
-                        ),
-                        SizedBox(width: 4),
-                        Text(
-                          'Featured',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Bottom Overlay Info
+            // Title only overlay
             Positioned(
               left: 16,
               right: 16,
               bottom: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    property.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_rounded,
-                        color: Colors.white70,
-                        size: 15,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          locationText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.bed_outlined,
-                        color: Colors.white70,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${property.bedrooms}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      const Icon(
-                        Icons.bathtub_outlined,
-                        color: Colors.white70,
-                        size: 15,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${property.bathrooms}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      if (property.area > 0) ...[
-                        const SizedBox(width: 14),
-                        const Icon(
-                          Icons.straighten_rounded,
-                          color: Colors.white70,
-                          size: 15,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${property.area.toStringAsFixed(0)}mÂ²',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    priceText,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
+              child: Text(
+                property.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

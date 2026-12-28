@@ -38,3 +38,7 @@ Thumbs.db
 # IDE / OS
 .vscode/
 .idea/
+
+# Local Audit / Readiness Reports
+BETORA_FUNCTIONAL_AUDIT_REPORT.md
+BETORA_PRODUCTION_READINESS_REPORT.md
