@@ -62,8 +62,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
   final List<_RentalRequestPost> _localRequests = [];
   final RentalRequestService _rentalRequestService = RentalRequestService();
 
-  static const Color _forestGreen = Color(0xFF1A5638);
-  static const Color _softMint = Color(0xFFEAF4EE);
+  static const Color _forestGreen = AppColors.primary;
+  static const Color _softMint = AppColors.primarySoft;
 
   @override
   void initState() {
@@ -175,8 +175,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     const SizedBox(height: 16),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _forestGreen,
-                        foregroundColor: Colors.white,
+                        backgroundColor: _forestGreen, foregroundColor: AppColors.onPrimary,
                       ),
                       onPressed: () async {
                         final res = await _rentalRequestService.createRequest({
@@ -249,8 +248,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           backgroundColor: pageBg,
           floatingActionButton: FloatingActionButton.extended(
             heroTag: 'community_fab',
-            backgroundColor: _forestGreen,
-            foregroundColor: Colors.white,
+            backgroundColor: _forestGreen, foregroundColor: AppColors.onPrimary,
             elevation: 4,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
@@ -930,7 +928,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         fontSize: 14,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.w500,
-                        color: selected ? Colors.white : textPrimary,
+                        color: selected ? AppColors.onPrimary : textPrimary,
                       ),
                     ),
                   ),
@@ -1207,8 +1205,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         height: 52,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _forestGreen,
-                            foregroundColor: Colors.white,
+                            backgroundColor: _forestGreen, foregroundColor: AppColors.onPrimary,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(26),
@@ -1604,7 +1601,7 @@ class _CommunityRoomCard extends StatelessWidget {
                   const Icon(
                     Icons.location_on_rounded,
                     size: 15,
-                    color: Color(0xFF1A5638),
+                    color: AppColors.primary,
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -1733,14 +1730,14 @@ class _CommunityRoomCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A5638),
+                          color: AppColors.primary,
                         ),
                       ),
                       SizedBox(width: 2),
                       Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: Color(0xFF1A5638),
+                        color: AppColors.primary,
                       ),
                     ],
                   ),
@@ -1831,7 +1828,7 @@ class _RoomPhotoPlaceholder extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFD9EAE1), Color(0xFFBBD7C8)],
+          colors: [AppColors.primarySoft, AppColors.borderLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1886,7 +1883,7 @@ class _EmptyCommunityCard extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: const BoxDecoration(
-              color: Color(0xFFEAF4EE),
+              color: AppColors.primarySoft,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: AppColors.primary, size: 30),
@@ -1918,8 +1915,7 @@ class _EmptyCommunityCard extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onPrimaryTap,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -1969,13 +1965,13 @@ class _RentalRequestCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF4EE),
+                  color: AppColors.primarySoft,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   request.category,
                   style: const TextStyle(
-                    color: Color(0xFF1A5638),
+                    color: AppColors.primary,
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2007,7 +2003,7 @@ class _RentalRequestCard extends StatelessWidget {
               const Icon(
                 Icons.location_on_outlined,
                 size: 14,
-                color: Color(0xFF1A5638),
+                color: AppColors.primary,
               ),
               const SizedBox(width: 4),
               Text(

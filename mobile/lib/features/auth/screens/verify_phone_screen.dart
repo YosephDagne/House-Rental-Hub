@@ -52,7 +52,7 @@ class _VerifyPhoneScreenState extends State<VerifyPhoneScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF0A1D17) : const Color(0xFFF7FAF8);
+    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF7FAF8);
     final titleColor = isDark ? Colors.white : const Color(0xFF102A1F);
     final subtitleColor = isDark ? Colors.white70 : const Color(0xFF4C6358);
 
@@ -144,8 +144,7 @@ class _VerifyPhoneScreenState extends State<VerifyPhoneScreen> {
                           height: 52,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                              foregroundColor: Colors.white,
+                              backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                               elevation: 0,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),

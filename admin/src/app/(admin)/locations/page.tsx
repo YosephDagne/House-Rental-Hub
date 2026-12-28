@@ -137,7 +137,7 @@ export default function LocationsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-xl bg-betora px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
+            className="inline-flex items-center gap-2 rounded-xl bg-betora px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover"
           >
             <Plus className="h-4 w-4" />
             Add Location
@@ -338,7 +338,7 @@ export default function LocationsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover disabled:opacity-60"
+                  className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Save'}
                 </button>

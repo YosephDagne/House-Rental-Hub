@@ -641,7 +641,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.phone_rounded,
-                      color: Color(0xFF1A5638)),
+                      color: AppColors.primary),
                   title: const Text('Call Owner'),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -692,7 +692,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
                   Icons.calendar_month_outlined,
-                  color: Color(0xFF48C785),
+                  color: AppColors.primaryLight,
                 ),
                 title: Text(
                   _property.listingType == ListingType.sale
@@ -735,9 +735,9 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     final textSecondary =
         isDark ? const Color(0xFF9CA3AF) : AppColors.textSecondaryLight;
     final greenAccent =
-        isDark ? const Color(0xFF3FA36C) : AppColors.primary;
+        isDark ? AppColors.primaryLight : AppColors.primary;
     final greenBadgeBg =
-        isDark ? AppColors.primarySoftDark : const Color(0xFFEAF4EE);
+        isDark ? AppColors.primarySoftDark : AppColors.primarySoft;
     final greenBadgeText =
         isDark ? AppColors.primaryLight : AppColors.primary;
     final cardBg = isDark ? AppColors.cardDark : const Color(0xFFF8FAFC);
@@ -1296,7 +1296,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
     final cardBg = isDark ? AppColors.cardDark : const Color(0xFFF8FAFC);
     final borderCol =
         isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.borderLight;
-    final badgeBg = isDark ? AppColors.primarySoftDark : const Color(0xFFEAF4EE);
+    final badgeBg = isDark ? AppColors.primarySoftDark : AppColors.primarySoft;
     final badgeText =
         isDark ? AppColors.primaryLight : AppColors.primary;
 
@@ -1464,8 +1464,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                   icon: const Icon(Icons.edit_outlined),
                   label: const Text('Edit Listing'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -1525,8 +1524,7 @@ class _PropertyDetailsScreenState extends State<PropertyDetailsScreen> {
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(26),

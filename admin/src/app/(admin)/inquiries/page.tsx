@@ -135,7 +135,7 @@ export default function InquiriesPage() {
         <button
           type="button"
           onClick={() => load(1)}
-          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white hover:bg-betora-hover"
+          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-betora-hover"
         >
           Search
         </button>

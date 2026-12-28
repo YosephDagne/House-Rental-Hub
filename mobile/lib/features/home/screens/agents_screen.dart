@@ -328,7 +328,7 @@ class _FindAgentHeader extends StatelessWidget {
       width: double.infinity,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF145C39), Color(0xFF18824F), Color(0xFF16A36A)],
+          colors: [AppColors.primaryDark, AppColors.primary, AppColors.primaryLight],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -661,13 +661,13 @@ class _AllAgentCard extends StatelessWidget {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEAF7F0),
+                        color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         '${agent.properties.length} ${agent.properties.length == 1 ? 'Property' : 'Properties'}',
                         style: const TextStyle(
-                          color: Color(0xFF147D4B),
+                          color: AppColors.primaryDark,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -806,8 +806,7 @@ class _EmptyAgentsState extends StatelessWidget {
                 icon: const Icon(Icons.add_home_work_rounded),
                 label: const Text('List Your First Property'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -1000,8 +999,7 @@ class _AgentDetailSheet extends StatelessWidget {
                       icon: const Icon(Icons.chat_rounded),
                       label: const Text('WhatsApp'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),

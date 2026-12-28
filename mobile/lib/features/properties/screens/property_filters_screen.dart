@@ -198,7 +198,7 @@ class _PropertyFiltersScreenState extends State<PropertyFiltersScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF48C785), width: 1.4),
+        borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.4),
       ),
     );
   }
@@ -232,7 +232,7 @@ class _PropertyFiltersScreenState extends State<PropertyFiltersScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: Color(0xFF48C785), width: 1.4),
+            borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.4),
           ),
         ),
       ),
@@ -247,7 +247,7 @@ class _PropertyFiltersScreenState extends State<PropertyFiltersScreen> {
     final borderColor = isDark
         ? const Color(0xFF454C47)
         : const Color(0xFFD0DBD5);
-    final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final textColor = isDark ? Colors.white : AppColors.cardDark;
     final labelColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
@@ -495,7 +495,7 @@ class _PropertyFiltersScreenState extends State<PropertyFiltersScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: accentGreen,
                     foregroundColor: isDark
-                        ? const Color(0xFF0A1D14)
+                        ? AppColors.backgroundDark
                         : Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(

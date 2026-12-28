@@ -106,9 +106,9 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
                       ),
               ];
 
-        final navBg = isDark ? const Color(0xFF0E1F19) : Colors.white;
+        final navBg = isDark ? AppColors.surfaceDark : Colors.white;
         final navBorder = isDark
-            ? const Color(0xFF1A352B)
+            ? AppColors.borderDark
             : AppColors.borderLight;
 
         return Scaffold(
@@ -214,13 +214,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     required bool isDark,
   }) {
     final isSelected = _currentIndex == index;
-    final activePillBg = isDark
-        ? const Color(0xFF1A3D30)
-        : const Color(0xFFDCEEE4);
-    final activeColor = isDark
-        ? const Color(0xFF6EE7B7)
-        : AppColors.primary;
-    final inactiveColor = isDark ? Colors.white60 : const Color(0xFF3E4C46);
+    final activePillBg =
+        isDark ? AppColors.primarySoftDark : AppColors.primarySoft;
+    final activeColor =
+        isDark ? AppColors.primaryLight : AppColors.primaryDark;
+    final inactiveColor =
+        isDark ? AppColors.textMutedDark : AppColors.textMutedLight;
 
     return Expanded(
       child: InkWell(

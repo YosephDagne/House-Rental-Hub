@@ -93,7 +93,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex h-16 items-center justify-between border-b border-line-subtle px-5">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-betora text-sm font-extrabold text-white shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-betora text-sm font-extrabold text-primary-foreground shadow-xs">
               B
             </div>
             <div>
@@ -126,7 +126,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-betora text-white shadow-xs'
+                    ? 'bg-betora text-primary-foreground shadow-xs'
                     : 'text-ink-secondary hover:bg-hover hover:text-ink',
                 )}
               >

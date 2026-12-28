@@ -171,7 +171,7 @@ class _PropertyListScreenState extends State<PropertyListScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
-    final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final textColor = isDark ? Colors.white : AppColors.cardDark;
     final mutedColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);

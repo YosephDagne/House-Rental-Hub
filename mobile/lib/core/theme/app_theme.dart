@@ -5,14 +5,16 @@ class AppTheme {
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme.light(
       primary: AppColors.primary,
-      secondary: AppColors.secondary,
+      secondary: AppColors.primaryDark,
       surface: AppColors.surfaceLight,
       error: AppColors.error,
-      onPrimary: Colors.white,
+      onPrimary: AppColors.onPrimary,
       onSecondary: Colors.white,
       onSurface: AppColors.textPrimaryLight,
       onError: Colors.white,
       outline: AppColors.borderLight,
+      primaryContainer: AppColors.primarySoft,
+      onPrimaryContainer: AppColors.textPrimaryLight,
     );
 
     return ThemeData(
@@ -75,14 +77,14 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surfaceLight,
-        selectedItemColor: AppColors.primary,
+        selectedItemColor: AppColors.primaryDark,
         unselectedItemColor: AppColors.textMutedLight,
         elevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onPrimary,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
@@ -93,11 +95,22 @@ class AppTheme {
             fontWeight: FontWeight.w600,
             letterSpacing: 0.2,
           ),
+        ).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered)) {
+              return AppColors.primaryDark;
+            }
+            if (states.contains(WidgetState.disabled)) {
+              return AppColors.primary.withValues(alpha: 0.45);
+            }
+            return AppColors.primary;
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.primaryDark,
           minimumSize: const Size.fromHeight(52),
           side: const BorderSide(color: AppColors.primary, width: 1.4),
           shape: RoundedRectangleBorder(
@@ -111,7 +124,16 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.primaryDark,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.surfaceLight,
+        selectedColor: AppColors.primarySoft,
+        labelStyle: const TextStyle(color: AppColors.textPrimaryLight),
+        side: const BorderSide(color: AppColors.borderLight),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -159,11 +181,13 @@ class AppTheme {
       secondary: AppColors.primaryLight,
       surface: AppColors.surfaceDark,
       error: AppColors.error,
-      onPrimary: Colors.white,
-      onSecondary: Colors.black,
+      onPrimary: AppColors.onPrimary,
+      onSecondary: AppColors.onPrimary,
       onSurface: AppColors.textPrimaryDark,
       onError: Colors.white,
       outline: AppColors.borderDark,
+      primaryContainer: AppColors.primarySoftDark,
+      onPrimaryContainer: AppColors.primaryLight,
     );
 
     return ThemeData(
@@ -233,7 +257,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onPrimary,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
@@ -244,13 +268,24 @@ class AppTheme {
             fontWeight: FontWeight.w600,
             letterSpacing: 0.2,
           ),
+        ).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered)) {
+              return AppColors.primaryDark;
+            }
+            if (states.contains(WidgetState.disabled)) {
+              return AppColors.primary.withValues(alpha: 0.45);
+            }
+            return AppColors.primary;
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primaryLight,
           minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: AppColors.primaryLight, width: 1.4),
+          side: const BorderSide(color: AppColors.primary, width: 1.4),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -263,6 +298,15 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primaryLight,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.cardDark,
+        selectedColor: AppColors.primarySoftDark,
+        labelStyle: const TextStyle(color: AppColors.textPrimaryDark),
+        side: const BorderSide(color: AppColors.borderDark),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -280,8 +324,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide:
-              const BorderSide(color: AppColors.primaryLight, width: 1.8),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

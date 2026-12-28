@@ -187,7 +187,7 @@ class _BecomeAgentScreenState extends State<BecomeAgentScreen> {
     final bg = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
     final cardBg = isDark ? const Color(0xFF1A1D1B) : Colors.white;
     final border = isDark ? AppColors.borderDark : const Color(0xFFE0E7E3);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final accent = isDark ? AppColors.primaryLight : AppColors.primary;
 
     final status = _existingApplication?['status']?.toString().toUpperCase();
@@ -411,7 +411,7 @@ class _BecomeAgentScreenState extends State<BecomeAgentScreen> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: accent,
                                     foregroundColor: isDark
-                                        ? const Color(0xFF0A1D14)
+                                        ? AppColors.backgroundDark
                                         : Colors.white,
                                     minimumSize: const Size(
                                       double.infinity,

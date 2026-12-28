@@ -207,7 +207,7 @@ export default function AgentApplicationsPage() {
                             <button
                               type="button"
                               onClick={() => handleReview(id, 'APPROVE')}
-                              className="inline-flex items-center gap-1 rounded-lg bg-betora px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-betora-hover"
+                              className="inline-flex items-center gap-1 rounded-lg bg-betora px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-betora-hover"
                             >
                               <Check className="h-3.5 w-3.5" />
                               Approve

@@ -136,7 +136,7 @@ export default function RentalRequestsPage() {
         <button
           type="button"
           onClick={() => load(1)}
-          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
+          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover"
         >
           Search
         </button>

@@ -634,7 +634,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={!canSubmitPassword}
-              className="inline-flex items-center gap-2 rounded-lg bg-betora px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-betora-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-betora px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-betora-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
               Update Password
@@ -804,7 +804,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={savingAbout || hasAboutErrors}
-                className="inline-flex items-center gap-2 rounded-lg bg-betora px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-betora-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg bg-betora px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-betora-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {savingAbout && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Changes

@@ -111,7 +111,7 @@ export default function NotificationsPage() {
           <button
             type="button"
             onClick={handleMarkAll}
-            className="inline-flex items-center gap-2 rounded-xl bg-betora px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
+            className="inline-flex items-center gap-2 rounded-xl bg-betora px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover"
           >
             <CheckCheck className="h-4 w-4" />
             Mark All Read
@@ -179,7 +179,7 @@ export default function NotificationsPage() {
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-2 rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover disabled:opacity-60"
           >
             <Send className="h-4 w-4" />
             {sending ? 'Sending...' : broadcast ? 'Broadcast' : 'Send to User'}

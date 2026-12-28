@@ -105,15 +105,15 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
-    final cardBg = isDark ? const Color(0xFF1A1D1B) : Colors.white;
+    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
+    final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final cardBorder = isDark
         ? AppColors.borderDark
-        : const Color(0xFFE2E8E5);
+        : AppColors.borderLight;
     final dividerColor = isDark
         ? AppColors.borderDark
         : const Color(0xFFEAEFED);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final subtitleColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
@@ -121,10 +121,10 @@ class ProfileScreen extends StatelessWidget {
         ? const Color(0xFFB5BCB8)
         : const Color(0xFF476054);
     final iconColor = isDark
-        ? const Color(0xFF54C78F)
+        ? AppColors.primaryLight
         : AppColors.primary;
     final avatarColor = isDark
-        ? const Color(0xFF48BB88)
+        ? AppColors.primaryLight
         : AppColors.primary;
     final chevronColor = isDark
         ? const Color(0xFF7D8580)
@@ -400,7 +400,7 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           style: OutlinedButton.styleFrom(
                             backgroundColor: isDark
-                                ? const Color(0xFF141816)
+                                ? AppColors.surfaceDark
                                 : Colors.white,
                             side: BorderSide(color: iconColor, width: 1.4),
                             shape: RoundedRectangleBorder(

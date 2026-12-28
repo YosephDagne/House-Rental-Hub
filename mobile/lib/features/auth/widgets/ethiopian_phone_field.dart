@@ -82,7 +82,7 @@ class _EthiopianPhoneFieldState extends State<EthiopianPhoneField> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fieldBg = isDark ? const Color(0xFF142B22) : Colors.white;
+    final fieldBg = isDark ? AppColors.surfaceDark : Colors.white;
     final digitCount = widget.controller.text.replaceAll(RegExp(r'[^0-9]'), '').length;
     final outlineColor = isDark ? AppColors.primaryLight : AppColors.primary;
 
@@ -104,7 +104,7 @@ class _EthiopianPhoneFieldState extends State<EthiopianPhoneField> {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white : const Color(0xFF102A3A),
+              color: isDark ? Colors.white : AppColors.textPrimaryLight,
             ),
           ),
         ],
@@ -127,7 +127,7 @@ class _EthiopianPhoneFieldState extends State<EthiopianPhoneField> {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
-              color: isDark ? Colors.white : const Color(0xFF102A3A),
+              color: isDark ? Colors.white : AppColors.textPrimaryLight,
             ),
             decoration: InputDecoration(
               labelText: widget.labelText,
@@ -143,7 +143,7 @@ class _EthiopianPhoneFieldState extends State<EthiopianPhoneField> {
                 fontSize: 15,
               ),
               filled: true,
-              fillColor: isDark ? const Color(0xFF142B22) : const Color(0xFFF9FCFA),
+              fillColor: isDark ? AppColors.surfaceDark : const Color(0xFFF9FCFA),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
               prefixIcon: prefixWidget,
               enabledBorder: OutlineInputBorder(
@@ -189,7 +189,7 @@ class _EthiopianPhoneFieldState extends State<EthiopianPhoneField> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white : const Color(0xFF102A3A),
+                color: isDark ? Colors.white : AppColors.textPrimaryLight,
               ),
               decoration: InputDecoration(
                 hintText: widget.hintText,

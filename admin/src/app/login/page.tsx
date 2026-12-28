@@ -49,7 +49,7 @@ export default function LoginPage() {
       </div>
       <div className="w-full max-w-md rounded-2xl border border-line-subtle bg-card p-8 shadow-sm">
         <div className="mb-7 flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-betora text-xl font-extrabold text-white shadow-xs">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-betora text-xl font-extrabold text-primary-foreground shadow-xs">
             B
           </div>
           <div>
@@ -125,7 +125,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-betora px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-betora-hover disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-betora px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting ? 'Signing in...' : 'Sign In as Admin'}

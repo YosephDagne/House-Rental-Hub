@@ -443,7 +443,7 @@ class _InquiriesScreenState extends State<InquiriesScreen> with SingleTickerProv
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.check_rounded, size: 16),
                     label: const Text('Accept / Reply', style: TextStyle(fontSize: 12)),
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
                     onPressed: () => _updateStatus(inquiry, InquiryStatus.accepted),
                   ),
                 ),

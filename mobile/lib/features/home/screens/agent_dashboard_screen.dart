@@ -65,12 +65,12 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final pageBg = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
+    final pageBg = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final cardBorder = isDark
         ? AppColors.borderDark
-        : const Color(0xFFE3EBE7);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+        : AppColors.borderLight;
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final mutedColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
@@ -119,7 +119,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF2B684B), Color(0xFF1D7A4F)],
+                        colors: [AppColors.primaryDark, AppColors.primary],
                       ),
                       borderRadius: BorderRadius.vertical(
                         bottom: Radius.circular(30),
@@ -203,8 +203,8 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                           child: _buildQuickActionCard(
                             cardBg: cardBg,
                             cardBorder: cardBorder,
-                            iconBg: const Color(0xFF143525),
-                            iconColor: const Color(0xFF34D399),
+                            iconBg: AppColors.primarySoftDark,
+                            iconColor: AppColors.primaryLight,
                             icon: Icons.add_business_outlined,
                             label: 'Post a New\nProperty',
                             titleColor: titleColor,
@@ -284,7 +284,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                               child: _buildStatTile(
                                 cardBg: cardBg,
                                 cardBorder: cardBorder,
-                                iconBg: const Color(0xFF143525),
+                                iconBg: AppColors.primarySoftDark,
                                 accentColor: const Color(0xFF22C55E),
                                 icon: Icons.check_circle_rounded,
                                 value: '$activeCount',

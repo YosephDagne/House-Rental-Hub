@@ -258,7 +258,7 @@ export default function PropertiesPage() {
         <button
           type="button"
           onClick={() => load(1)}
-          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
+          className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover"
         >
           Apply
         </button>
@@ -510,7 +510,7 @@ export default function PropertiesPage() {
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover disabled:opacity-60"
+                  className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover disabled:opacity-60"
                 >
                   {savingEdit ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -610,7 +610,7 @@ export default function PropertiesPage() {
               <button
                 type="button"
                 onClick={() => setApproveTarget(viewTarget)}
-                className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-betora-hover"
+                className="rounded-xl bg-betora px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-betora-hover"
               >
                 Approve &amp; Publish
               </button>

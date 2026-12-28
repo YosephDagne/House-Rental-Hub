@@ -77,9 +77,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgGradient = isDark
-        ? const [Color(0xFF0A1D17), Color(0xFF102A3A)]
+        ? const [AppColors.backgroundDark, AppColors.surfaceDark]
         : const [Color(0xFFF1F7F4), Color(0xFFC5E3D2)];
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final subtitleColor = isDark ? Colors.white70 : const Color(0xFF476054);
 
     return Scaffold(
@@ -163,8 +163,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             height: 52,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: widget.authController.isLoading ? null : _handleSendOtp,
@@ -186,7 +185,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget _buildResetStep(bool isDark, Color titleColor, Color subtitleColor) {
-    final fieldBg = isDark ? const Color(0xFF142B22) : Colors.white;
+    final fieldBg = isDark ? AppColors.surfaceDark : Colors.white;
     return Form(
       key: _resetFormKey,
       child: Column(
@@ -331,8 +330,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             height: 52,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: widget.authController.isLoading ? null : _handleResetPassword,

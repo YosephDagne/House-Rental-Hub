@@ -371,7 +371,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
     final borderColor = isDark
         ? const Color(0xFF454C47)
         : const Color(0xFFD0DBD5);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final hintColor = isDark
         ? const Color(0xFF7D8580)
         : const Color(0xFF6E8078);
@@ -568,7 +568,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: accentGreen,
                               foregroundColor: isDark
-                                  ? const Color(0xFF0A1D14)
+                                  ? AppColors.backgroundDark
                                   : Colors.white,
                               elevation: 0,
                               minimumSize: const Size(0, 48),
@@ -981,7 +981,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentGreen,
                   foregroundColor: isDark
-                      ? const Color(0xFF0A1D14)
+                      ? AppColors.backgroundDark
                       : Colors.white,
                   minimumSize: const Size(0, 42),
                 ),

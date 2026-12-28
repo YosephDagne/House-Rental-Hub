@@ -178,8 +178,7 @@ class _LandlordPropertiesScreenState extends State<LandlordPropertiesScreen> {
           ),
           floatingActionButton: FloatingActionButton.extended(
             heroTag: 'landlord_props_fab',
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
             icon: const Icon(Icons.add_rounded),
             label: const Text('Add House'),
             onPressed: () {
@@ -311,8 +310,7 @@ class _LandlordPropertiesScreenState extends State<LandlordPropertiesScreen> {
                                     'Publish Your First Property',
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
+                                    backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary,
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 20,
                                       vertical: 14,

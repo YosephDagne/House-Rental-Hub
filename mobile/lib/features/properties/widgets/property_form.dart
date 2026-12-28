@@ -87,9 +87,9 @@ class _PropertyFormState extends State<PropertyForm> {
   final _apiService = ApiService();
   final _imagePicker = ImagePicker();
 
-  static const Color _forestGreen = Color(0xFF1A5638);
-  static const Color _softMintBg = Color(0xFFEEF5F1);
-  static const Color _softMintBorder = Color(0xFFCFE0D6);
+  static const Color _forestGreen = AppColors.primary;
+  static const Color _softMintBg = AppColors.primarySoft;
+  static const Color _softMintBorder = AppColors.borderLight;
 
   static const List<String> _regions = [
     'Addis Ababa',
@@ -1690,8 +1690,7 @@ class _PropertyFormState extends State<PropertyForm> {
                                 onPressed: () =>
                                     _addImageUrl(_imageUrlInputController.text),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: _forestGreen,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: _forestGreen, foregroundColor: AppColors.onPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 14,
@@ -2026,8 +2025,7 @@ class _PropertyFormState extends State<PropertyForm> {
                         child: FilledButton(
                           onPressed: _advanceStep,
                           style: FilledButton.styleFrom(
-                            backgroundColor: _forestGreen,
-                            foregroundColor: Colors.white,
+                            backgroundColor: _forestGreen, foregroundColor: AppColors.onPrimary,
                           ),
                           child: const Text('Continue'),
                         ),
@@ -2204,7 +2202,7 @@ class _InfoBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark
             ? AppColors.primary.withValues(alpha: 0.14)
-            : const Color(0xFFEEF5F1),
+            : AppColors.primarySoft,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark
@@ -2220,7 +2218,7 @@ class _InfoBanner extends StatelessWidget {
             padding: EdgeInsets.only(top: 1),
             child: Icon(
               Icons.info_outline_rounded,
-              color: Color(0xFF1A5638),
+              color: AppColors.primary,
               size: 22,
             ),
           ),
@@ -2262,7 +2260,7 @@ class _InfoBanner extends StatelessWidget {
             child: const Text(
               'Preview',
               style: TextStyle(
-                color: Color(0xFF1A5638),
+                color: AppColors.primary,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -2408,7 +2406,7 @@ class _PreviewChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF5F1),
+        color: AppColors.primarySoft,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
@@ -2416,7 +2414,7 @@ class _PreviewChip extends StatelessWidget {
         style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1A5638),
+          color: AppColors.primary,
         ),
       ),
     );
@@ -2427,12 +2425,12 @@ class _PreviewPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFEEF5F1),
+      color: AppColors.primarySoft,
       child: const Center(
         child: Icon(
           Icons.home_work_outlined,
           size: 56,
-          color: Color(0xFF1A5638),
+          color: AppColors.primary,
         ),
       ),
     );

@@ -16,8 +16,8 @@ class SettingsScreen extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (ctx) {
-        final dialogBg = isDark ? const Color(0xFF1F221F) : Colors.white;
-        final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
+        final dialogBg = isDark ? AppColors.cardDark : Colors.white;
+        final textColor = isDark ? Colors.white : AppColors.cardDark;
         final accent = isDark
             ? AppColors.primaryLight
             : AppColors.primary;
@@ -95,7 +95,7 @@ class SettingsScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accent,
                           foregroundColor: isDark
-                              ? const Color(0xFF0A1D14)
+                              ? AppColors.backgroundDark
                               : Colors.white,
                           elevation: 0,
                           minimumSize: const Size(0, 44),
@@ -133,8 +133,8 @@ class SettingsScreen extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (ctx) {
-        final dialogBg = isDark ? const Color(0xFF1F221F) : Colors.white;
-        final textColor = isDark ? Colors.white : const Color(0xFF112A1F);
+        final dialogBg = isDark ? AppColors.cardDark : Colors.white;
+        final textColor = isDark ? Colors.white : AppColors.cardDark;
         final accent = isDark
             ? AppColors.primaryLight
             : AppColors.primary;
@@ -204,7 +204,7 @@ class SettingsScreen extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accent,
                           foregroundColor: isDark
-                              ? const Color(0xFF0A1D14)
+                              ? AppColors.backgroundDark
                               : Colors.white,
                           elevation: 0,
                           minimumSize: const Size(0, 44),
@@ -298,8 +298,8 @@ class SettingsScreen extends StatelessWidget {
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final bgColor = isDark
             ? AppColors.backgroundDark
-            : const Color(0xFFF5F7F6);
-        final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+            : AppColors.backgroundLight;
+        final titleColor = isDark ? Colors.white : AppColors.cardDark;
         final subtitleColor = isDark
             ? const Color(0xFFAEB5B0)
             : const Color(0xFF5D6E66);
@@ -517,12 +517,12 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
+    final bgColor = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
     final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final cardBorder = isDark
         ? AppColors.borderDark
-        : const Color(0xFFE3EBE7);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+        : AppColors.borderLight;
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final subtitleColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
@@ -567,14 +567,15 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                   Container(
                     width: 68,
                     height: 68,
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Icon(
-                      Icons.home_work_rounded,
                       color: Colors.white,
-                      size: 34,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: cardBorder),
+                    ),
+                    child: Image.asset(
+                      'assets/images/logo.png',
+                      fit: BoxFit.contain,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -595,7 +596,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF232824)
+                          ? AppColors.primarySoftDark
                           : const Color(0xFFEAF3EE),
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -781,7 +782,7 @@ class _AboutUsScreenState extends State<AboutUsScreen> {
                   _buildContactTile(
                     icon: Icons.description_rounded,
                     iconBg: const Color(0xFF132D22),
-                    iconColor: const Color(0xFF34D399),
+                    iconColor: AppColors.primaryLight,
                     title: 'Terms of Service',
                     subtitle: 'Read our terms of service',
                     titleColor: titleColor,

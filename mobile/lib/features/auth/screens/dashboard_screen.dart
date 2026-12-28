@@ -254,19 +254,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final firstName = user != null && user.fullName.trim().isNotEmpty
         ? user.fullName.trim().split(' ').first
         : 'Guest';
-    final pageBg = isDark ? AppColors.backgroundDark : const Color(0xFFF5F7F6);
-    final headingColor = isDark ? Colors.white : const Color(0xFF112A1F);
+    final pageBg = isDark ? AppColors.backgroundDark : AppColors.backgroundLight;
+    final headingColor = isDark ? Colors.white : AppColors.cardDark;
     final dividerColor = isDark
         ? AppColors.borderDark
-        : const Color(0xFFD9E2DD);
+        : AppColors.borderLight;
     final mutedText = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
     final activeGreen = isDark
-        ? const Color(0xFF48BB88)
+        ? AppColors.primaryLight
         : AppColors.primary;
     final inactiveDot = isDark
-        ? const Color(0xFF2A322D)
+        ? AppColors.borderDark
         : const Color(0xFFC9D4CE);
 
     return Scaffold(
@@ -511,7 +511,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       child: Container(
         width: double.infinity,
-        color: const Color(0xFF1F5D40),
+        color: AppColors.primary,
         child: Stack(
           children: [
             // Subtle decorative circles matching screenshot
@@ -761,16 +761,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Property property,
     bool isDark,
   ) {
-    final cardBg = isDark ? const Color(0xFF151916) : Colors.white;
+    final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final borderColor = isDark
-        ? const Color(0xFF454C47)
-        : const Color(0xFFD5DFDA);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+        ? AppColors.borderDark
+        : AppColors.borderLight;
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final subtitleColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
     final priceColor = isDark
-        ? const Color(0xFF39A96E)
+        ? AppColors.primaryLight
         : AppColors.primary;
     final imageUrl = property.images.isNotEmpty
         ? property.images.first.url
@@ -902,8 +902,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       (id: 'GUESTHOUSE', label: 'Guesthouse', icon: Icons.hotel_rounded),
     ];
 
-    final activeBg = const Color(0xFF1F5D40);
-    final inactiveBg = isDark ? const Color(0xFF141816) : Colors.white;
+    final activeBg = AppColors.primary;
+    final inactiveBg = isDark ? AppColors.surfaceDark : Colors.white;
     final inactiveBorder = isDark
         ? const Color(0xFF7B857F)
         : const Color(0xFFB5C2BC);
@@ -942,7 +942,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Icon(
                     chip.icon,
                     size: 18,
-                    color: isSelected ? Colors.white : inactiveText,
+                    color: isSelected ? AppColors.onPrimary : inactiveText,
                   ),
                   const SizedBox(width: 7),
                   Text(
@@ -950,7 +950,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: isSelected ? Colors.white : inactiveText,
+                      color: isSelected ? AppColors.onPrimary : inactiveText,
                     ),
                   ),
                 ],
@@ -967,15 +967,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     Property property,
     bool isDark,
   ) {
-    final cardBg = isDark ? const Color(0xFF171B18) : Colors.white;
+    final cardBg = isDark ? AppColors.cardDark : Colors.white;
     final borderColor = isDark
-        ? const Color(0xFF2E3530)
-        : const Color(0xFFE0E7E3);
-    final titleColor = isDark ? Colors.white : const Color(0xFF112A1F);
+        ? AppColors.borderDark
+        : AppColors.borderLight;
+    final titleColor = isDark ? Colors.white : AppColors.cardDark;
     final subtitleColor = isDark
         ? const Color(0xFF9EA6A1)
         : const Color(0xFF5D6E66);
-    final statBg = isDark ? const Color(0xFF262C28) : const Color(0xFFEEF3F0);
+    final statBg = isDark ? AppColors.surfaceDark : AppColors.primarySoft;
     final statText = isDark ? Colors.white70 : const Color(0xFF33473E);
     final imageUrl = property.images.isNotEmpty
         ? property.images.first.url
@@ -985,7 +985,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : (property.listingType == ListingType.sale ? 'Sale' : 'Rent');
     final badgeColor = property.propertyType == PropertyType.room
         ? const Color(0xFFEC9B2E)
-        : const Color(0xFF36AD73);
+        : AppColors.primary;
     final locationText = [
       property.location.specificArea,
       property.location.city,
@@ -1161,7 +1161,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildPhotoFallback(bool isDark, double logoSize) {
     return Container(
-      color: isDark ? const Color(0xFF153447) : AppColors.borderLight,
+      color: isDark ? AppColors.borderDark : AppColors.borderLight,
       child: Center(
         child: Opacity(
           opacity: 0.4,
@@ -1181,10 +1181,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       height: 310,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF11221D) : Colors.white,
+        color: isDark ? AppColors.cardDark : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? const Color(0xFF1E3A31) : AppColors.borderLight,
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
         ),
       ),
       child: const Center(
@@ -1198,10 +1198,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF11221D) : Colors.white,
+        color: isDark ? AppColors.cardDark : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? const Color(0xFF1E3A31) : AppColors.borderLight,
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
         ),
       ),
       child: Column(
